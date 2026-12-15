@@ -10,3 +10,4 @@ for file in main supplement resumen graphical; do
     if grep -E '^!|Overfull|undefined references' "$file.log"; then exit 1; fi
     pdfinfo "$file.pdf" | grep Pages
 done
+pdfunite resumen.pdf main.pdf supplement.pdf BO_BIO_informe_06.pdf

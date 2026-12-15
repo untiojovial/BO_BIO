@@ -1,6 +1,6 @@
 # Fase 6 · Seleccionar un método o demostrar que ninguno es robusto
 
-[Resumen en español](paper/resumen.pdf) · [Artículo principal](paper/main.pdf) · [Suplemento](paper/supplement.pdf) · [Resumen gráfico](paper/graphical.pdf) · [Evaluación editorial](editorial/REVIEW.md) · [Preparación del envío](editorial/RELEASE.md)
+[Informe completo](paper/BO_BIO_informe_06.pdf) · [Resumen en español](paper/resumen.pdf) · [Artículo principal](paper/main.pdf) · [Suplemento](paper/supplement.pdf) · [Resumen gráfico](paper/graphical.pdf) · [Evaluación editorial](editorial/REVIEW.md) · [Preparación del envío](editorial/RELEASE.md)
 
 ## Lectura en dos minutos
 
@@ -46,7 +46,7 @@ python -m unittest -v phase2.test_research phase2.test_coupling phase3.test_phas
 
 - El modo **priors** regenera las medias y covarianzas mediante el módulo de AxisForgeBO fijado por versión y SHA-256. Se necesita red y g++ con C++17 o una caché previa de confianza. Se probó con `BO6_CACHE="$PWD/.cache"` y se reprodujeron los parámetros originales.
 - El modo **live** repite las 165 consultas en una copia temporal que conserva el histórico. Requiere acceso a la fuente SDF y al modelo, tres trabajadores y memoria para varias instancias de PySCF. Los tiempos son variables. Un fallo detiene la auditoría y conserva los registros escritos. No se sustituyen moléculas. Una discrepancia de orden de predictores en empates numéricos debe documentarse antes de comparar resultados entre máquinas.
-- El script de compilación reconstruye las dos tablas detalladas del suplemento y los cuatro PDF. Se usaron pdfLaTeX, Latin Modern, TikZ, standalone, microtype, booktabs, fancyhdr, hyperref y pdfinfo.
+- El script de compilación reconstruye las dos tablas detalladas del suplemento y los cuatro PDF individuales y el informe unificado. Se usaron pdfLaTeX, Latin Modern, TikZ, standalone, microtype, booktabs, fancyhdr, hyperref y pdfinfo.
 - [Consulta de cuartiles](editorial/REVIEW.md) separada del experimento, con DuckDB como dependencia opcional.
 
 ## Aportación demostrada en el manuscrito

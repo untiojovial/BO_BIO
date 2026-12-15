@@ -2,7 +2,7 @@
 
 ## Fase 6 · Artículo integrado y sensibilidad química
 
-[Resumen](phase6/paper/resumen.pdf) · [Artículo](phase6/paper/main.pdf) · [Suplemento](phase6/paper/supplement.pdf) · [Código y reproducción](phase6/README.md) · [Evaluación editorial](phase6/editorial/REVIEW.md)
+[**Informe completo de 15 páginas**](phase6/paper/BO_BIO_informe_06.pdf) · [Resumen](phase6/paper/resumen.pdf) · [Artículo](phase6/paper/main.pdf) · [Suplemento](phase6/paper/supplement.pdf) · [Código y reproducción](phase6/README.md) · [Evaluación editorial](phase6/editorial/REVIEW.md)
 
 En doce fragmentos acíclicos, a ±0,05 kcal/mol, se certificaron siete selecciones y cinco casos de imposibilidad. El GP necesitó 33 de 60 consultas y el control uniforme 34. En una comparación física independiente de los recuentos simulados, la CPU bajó de 375,45 a 218,36 segundos. Los ensayos incluyen 165 nuevos cálculos DF-MP2. El artículo sigue en revisión interna, sin depósito público ni envío.
 
