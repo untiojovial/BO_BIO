@@ -49,7 +49,7 @@ bash phase3/reproduce.sh
 
 Se sobrescriben los resultados de fase 3 en esa copia. Las mediciones de CPU y memoria, la compresión de PDF y las versiones numéricas pueden cambiar las huellas. Se conserva el manifiesto de los originales. Consultar la tabla del PDF tras cada cambio experimental. Las filas de las tablas se generan de los CSV. El resto del texto y la figura son estáticos.
 
-Al terminar, desde la copia original se pueden comparar resultados con `python -m phase3.verify --compare /ruta/a/copia/phase3/results`. Se contrastan los registros de decisiones, los testigos y once archivos completos. Los tiempos y picos de memoria se excluyen de la comparación.
+Al terminar, desde la copia original se pueden comparar resultados con `python -m phase3.verify --compare /ruta/a/copia/phase3/results`. Se contrastan los registros de decisiones, los testigos y once archivos completos. Los tiempos y picos de memoria se excluyen de la comparación. El recorrido interno de Z3 puede variar. La comparación informa de cualquier cambio en los recuentos de cortes. Añadir `--strict-cuts` para exigir su igualdad. En la segunda ejecución se obtuvieron las mismas decisiones y pruebas constructivas y los mismos once archivos numéricos. En 69 de las 180 instancias de SMT cambió el número de cortes. Se conservan ambos recuentos en [repeat_cuts.csv](results/repeat_cuts.csv). Esta variación importa cerca del límite de recursos. No se ha aislado su causa.
 
 ### Archivos de investigación
 

@@ -68,13 +68,23 @@ def panel_risk(root):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--compare',type=Path,help='results directory of an independent run')
-    other = parser.parse_args().compare
+    parser.add_argument('--strict-cuts',action='store_true',help='require identical Z3 search lengths')
+    args = parser.parse_args()
+    other = args.compare
     results = records(ROOT)
     panel_risk(ROOT)
     print('405 benchmark cases, 256 constructive proofs, 216 C++ and 180 SMT comparisons verified')
     if other:
-        if records(other)!=results:
-            raise ValueError('solver outcomes or proof records differ')
+        cut_differences = []
+        for (base,proof),(repeat,replay) in zip(results,records(other),strict=True):
+            left, right = base.pop('cuts'),repeat.pop('cuts')
+            if base!=repeat or proof!=replay:
+                raise ValueError(('decision, search state or proof mismatch',base,repeat))
+            if left!=right:
+                cut_differences.append((base['n'],base['kind'],base['rep'],left,right))
+        print(f'Z3 cut counts differ on {len(cut_differences)} rows')
+        if args.strict_cuts and cut_differences:
+            raise ValueError(('first different cut count',cut_differences[0]))
         names = ['instances.jsonl','features.csv','policies.csv','bounds.csv','game.json',
                  'scores.csv','responses.csv','recheck.csv','means.csv','frontier.json','audit.json']
         for name in names:
