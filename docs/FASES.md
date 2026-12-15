@@ -2,7 +2,7 @@
 
 ## Punto de partida
 
-Leer primero [el resumen](../paper/resumen.pdf), [el protocolo cerrado](../phase2/PROTOCOL.md), [el borrador](../paper/main.pdf) y [los contrastes](../phase2/results/paired.csv). El directorio phase2 contiene el experimento cerrado. Mantener sus ficheros, registros y criterios. La fase 3 se documenta en [su informe](../phase3/README.md). La [fase 4](../phase4/README.md) incluye ya mediciones físicas. La siguiente investigación corresponde a la fase 5. Esta copia reconstruida no contiene el piloto original.
+Leer primero [el resumen](../paper/resumen.pdf), [el protocolo cerrado](../phase2/PROTOCOL.md), [el borrador](../paper/main.pdf) y [los contrastes](../phase2/results/paired.csv). El directorio phase2 contiene el experimento cerrado. Mantener sus ficheros, registros y criterios. La fase 3 se documenta en [su informe](../phase3/README.md). La [fase 4](../phase4/README.md) incluye ya mediciones físicas. La [fase 5](../phase5/README.md) documenta el banco externo y las pruebas de coste. La [réplica bajo custodia independiente](../phase5/REPLICA.md) sigue pendiente. Esta copia reconstruida no contiene el piloto original.
 
 **Pregunta defendible para el artículo.** Dada una colección de rankings de energías sobre las mismas geometrías, ¿en qué momento hay pruebas suficientes para escoger un método robusto, o para demostrar que la resolución máxima impide hacerlo? ¿Cuánto margen queda para una adquisición mejor?
 
@@ -16,7 +16,7 @@ Leer primero [el resumen](../paper/resumen.pdf), [el protocolo cerrado](../phase
 | 2 · Experimento retrospectivo | Cerrar las reglas, estimar efectos pareados y verificar decisiones sobre dos bancos. | Ejecutada. La hipótesis primaria no se cumplió. La frontera y la sensibilidad al ancla son posteriores. |
 | 3 · Prueba metodológica | Contrastar la prioridad matemática, validar otro solucionador y medir la escalabilidad con casos difíciles. | Cálculos y suplemento terminados. Quedan 18 casos densos abiertos y la revisión completa de prioridad. |
 | 4 · Coste físico | Medir el coste integral con un servicio real de acceso a energías. Verificar las garantías de sus intervalos. | Ejecutada. Ahorro medido por omitir geometrías. El refinamiento parcial dejó poco coste evitable. Sin superioridad demostrada de minimax. |
-| 5 · Validación independiente | Congelar un banco nuevo con custodia externa, control fuerte y criterio de éxito justificado antes de abrir etiquetas. | Analizar una vez, conservar fallos y publicar los análisis nulos. |
+| 5 · Validación independiente | Congelar un banco nuevo con custodia externa, control fuerte y criterio de éxito justificado antes de abrir etiquetas. | Validación en datos públicos ejecutada con protocolo local. Sin ventaja primaria del GP frente al uniforme. Quedan el registro público y una réplica bajo custodia externa con otros datos. |
 | 6 · Envío | Revisión química y estadística, fuentes, licencias, materiales suplementarios, repositorio archivado y carta. | Verificar alcance y cuartil en la categoría y año elegidos. El cuartil y la aceptación no están asegurados. |
 
 ## Plan original de fase 3 y criterios de revisión

@@ -1,0 +1,201 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,tikz,fancyhdr}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal]{hyperref}
+\definecolor{ink}{HTML}{143449}
+\definecolor{sea}{HTML}{006D69}
+\definecolor{clay}{HTML}{A74C21}
+\definecolor{fog}{HTML}{E8F3F2}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{sea}\textbf{BO\_BIO}\quad COMPUTATIONAL CHEMISTRY}
+\fancyhead[R]{\small\sffamily\color{ink}External validation 05 \quad 15 Dec 2026}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}Methods manuscript \quad / \quad TorsionNet500 and new DF-MP2 calculations}
+\fancyfoot[R]{\sffamily\textbf{\thepage}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\newcommand{\topic}[2]{\noindent{\color{sea}\sffamily\bfseries #1}\par
+{\color{ink}\sffamily\LARGE\bfseries #2\par}\vspace{4pt}}
+\newcommand{\point}[1]{\textbf{\color{sea}#1}\enspace}
+\newcommand{\bb}[1]{\colorbox{fog}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{4pt}#1\vspace{4pt}}}}
+\makeatletter\let\readrows\@@input\makeatother
+\linespread{1.12}
+\begin{document}
+{\color{ink}\sffamily\bfseries\raggedright\fontsize{24}{27}\selectfont
+How much can a Bayesian planner add to certified molecular ranking?\par}
+{\large\color{sea}\sffamily External torsion profiles and sharp bounds on the cost of adaptation\par}
+\smallskip
+\point{Abstract.} Choosing a low-cost method that best reproduces a reference ordering can require fewer single-point evaluations than reconstructing the ordering itself. We assess how much of this saving comes from a stopping certificate and how much depends on a Gaussian process (GP) prior. We froze decision tables locally before extracting the energy field from a public archive. The primary set comprised 32 fragments from 22 generic graph families absent from the development screen. With five geometries, both the GP and uniform planners used 77 of 160 calls and attained the smallest valid certificate on each realized order. Family-weighted savings were 49.7\% (bootstrap interval 43.2--55.9\%). The prespecified 20\% target was already implied by the tables conditional on valid execution. A separate eight-fragment run reduced measured CPU time by 63.2\%, but only three decisions survived independent energy perturbations of $\pm0.05$ kcal/mol. We derive a finite recursion that minimizes expected cost subject to the tightest deterministic bound on excess queries over a hindsight certificate. In exploratory seven-point tests this constraint improved worst-case protection on 15 of 259 panels.
+
+\begin{center}
+\begin{tikzpicture}[x=0.18cm,y=0.72cm,font=\small\sffamily]
+\foreach \a in {0,10,20,30,40,50,60}{
+\draw[black!12] (\a,0.55)--(\a,4.5);
+\node[below] at (\a,.55) {\a};}
+\draw[clay,densely dashed,thick] (20,.55)--(20,4.55);
+\foreach \lab/\y/\l/\m/\u in {New families (5)/4/43.18/49.70/55.91,All families (5)/3/47.28/51.22/55.03,New families (7)/2/40.91/48.00/55.19,All families (7)/1/46.86/50.77/54.59}{
+\node[anchor=east,text=ink] at (-1,\y) {\lab};
+\draw[sea,line width=1.3pt] (\l,\y)--(\u,\y);
+\fill[ink] (\m,\y) circle (2.6pt);
+\node[anchor=west,text=ink] at (61,\y) {\m\%};}
+\node[below] at (30,-.12){Family-weighted reduction in reference queries (\%)};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 1.} Points and two-sided percentile intervals for the GP policy. Parentheses give the number of geometries. The dashed line marks the primary threshold, applicable to the first row. The four estimates share fragments.}
+
+\bb{\point{Interpretation.} Exact stopping can remove substantial work in this decision problem. The observed primary gain over an optimal uniform planner was zero. A certificate identifies a Kendall minimizer for the stipulated reference order. Its chemical relevance depends on the reference and its precision.}
+
+{\small\textbf{Study status.} Reproducible research draft. Local protocol and policy commits, public data, no independent custodian or public preregistration. The constrained policy was developed after the external evaluation.}
+
+\newpage
+\topic{01 \quad STUDY DESIGN}{Which fragments count as external?}
+\point{Source.} We used the optimized QM geometry file accompanying Pfizer's TorsionNet repository [1]. Its 12,000 SD records contain 24 nominal dihedral angles for each of 500 fragments. The input copy in the Open Force Field submission repository matches the SHA-256 digest in Pfizer's Git LFS pointer. We did not use the new OpenFF optimizations. We retained the original decimal \texttt{Energy} values for ordering, with no unit conversion. Structure and energy coexist in the file. Geometry already reflects optimization at a reference level. This experiment assumes those geometries are available.
+
+\point{Screen.} Remove hydrogens and ignore bond orders and stereochemistry. Repeatedly remove vertices of degree below two. The remaining graph is an element-labelled 2-core. Replace elements by a common vertex type to define a generic family. We screened against the development geometry archive and molecular strings, 34 systems in the previous external screen [2,3] and the 20 phase-four timing molecules. For XYZ inputs, edges were inferred at distances below 1.2 times the sum of covalent radii. Differences in connectivity inference can create missed matches. Family separation refers only to these computed signatures.
+
+\begin{center}
+\begin{tabular}{@{}lr@{\qquad}lr@{}}
+\toprule
+Sequential exclusions & Count & Retained groups & Count\\
+\midrule
+Prior heavy graph & 2 & Unique new typed cores & 259\\
+Empty core & 28 & Generic families & 64\\
+Prior typed core & 135 & Fragments in new families & 32\\
+Replicate typed core & 76 & New generic families & 22\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textbf{Table 1.} One representative per remaining typed core by SHA-256 priority. The right column contains overlapping categories. No fragment failed chemistry eligibility.}
+
+\point{Fixed inputs.} The primary set spans 10--20 heavy atoms, median 16. The expanded set spans 8--20, median 14. Each fragment contributes one panel at $-150,-75,15,75,165$ degrees and one extension adding $-105,120$ degrees. A deterministic hash orders the first five slots and then the additional two. We computed GFN2-xTB, GFN1-xTB and MMFF94s on the original SD coordinates [4,5]. We required neutral closed-shell inputs, consistent graph and atom order, explicit hydrogens and available MMFF parameters. Method columns were median-centred within each menu.
+
+\point{Sequence.} Local Git commits \texttt{bd5880f}, \texttt{82f007b} and \texttt{210a518} record selection, protocol and compiled policies respectively. The protocol followed screening and preceded extraction of reference energies. Live timings began before policy compilation finished. That experiment used the previous five-point code directly and supplied no training labels to the planner. These records document local chronology. They cannot establish external blinding.
+
+\newpage
+\topic{02 \quad DECISION PROBLEM}{A prior orders purchases. A proof permits stopping.}
+For $n$ geometries let $w\in S_n$ be the unknown order of ascending reference energy, and $\pi_m$ the fixed ordering of predictor $m$. Break ties by local index. A paid query reveals insertion rank among purchased items. An ordered subset $h$ determines the set $W(h)$ of compatible full orders. With Kendall inversion distance $d$, define
+\[
+ A(w)=\arg\min_m d(\pi_m,w),\qquad C(h)=\bigcap_{w\in W(h)} A(w).
+\]
+Stop when $C(h)$ is nonempty and report its lowest method index. Every completion remains admissible regardless of its prior weight. For any unused $i$, histories $h+_ri$ formed by insertion at rank $r$ partition $W(h)$. Thus $C(h)$ is the intersection of the corresponding child masks. At a full order the mask is $A(w)$. Induction proves soundness and completeness for this observation model. The proof allows several optimal methods.
+
+\point{Expected cost.} For a positive law $p$ over orders, let $M(h)=\sum_{w\in W(h)}p(w)$. With unit purchases the unnormalized cost satisfies
+\[
+ V(h)=\begin{cases}
+ 0 & C(h)\ne\varnothing,\\
+ M(h)+\min_{i\notin h}\sum_{r=0}^{|h|} V(h+_ri)&\text{otherwise}.
+ \end{cases}
+\]
+Partitioning by the next observed rank proves the recursion. The uniform planner uses $p(w)=1/n!$. The degree heuristic takes the remaining item with largest static sum of $v_{ij}(3-v_{ij})$, where $v_{ij}$ counts predictors placing $i$ before $j$. Exhaustive evaluation purchases all items.
+
+\point{GP law.} Let $X$ contain the three centred predictor columns. Use row medians as scores and the AxisForgeBO Matérn-$5/2$ covariance on $X/\sqrt{3}$, length scale 2, amplitude 0.6 and an additive $0.15^2 I$ nugget [6]. Difference scores against the first slot before drawing 4,096 Gaussian samples. Rank each sample and add 0.5 counts per permutation. The implied uniform weight grows from 1.44\% to 38.09\% between five and seven points. This is a discrete prior with exact conditioning on observed ranks. No fit to the external labels is involved.
+
+\point{Randomized control.} A separate game minimizes worst expected regret relative to each law's own optimal policy, over the GP, uniform and a GFN2-centred GP law. We use restricted linear programs and full-tree best responses to a gap of 0.001 calls. A seeded policy draw per panel is retained. This control differs from the deterministic guarantee on page 5. The two menu sizes require 326 and 13,700 ordered subsets, respectively. Factorial growth constrains direct use on longer scans.
+
+\newpage
+\topic{03 \quad EXTERNAL RESULTS}{The uniform planner matched the GP}
+Let $Q_i$ be the number of GP calls. For $F$ families of sizes $s_f$, the fixed estimand was
+\[
+ S=1-\frac{1}{nF}\sum_{f=1}^{F}\frac{1}{s_f}\sum_{i\in f}Q_i.
+\]
+We resampled families with replacement 20,000 times using common draws for paired contrasts. Failure costs were set to $n$ with a failure flag. The five-point primary rule required zero failures, zero incorrect certificates and a one-sided fifth percentile above 20\%, the cost of one call. All panels were valid. The fifth percentile was 44.24\%. Removing any one family gave savings of 48.25--51.11\%.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Group & $n$ & Full & Degree & Uniform & GP & Mix & Floor\\
+\midrule
+New families & 5 & 160 & 84 & 77 & 77 & 77 & 77\\
+All families & 5 & 1,295 & 623 & 568 & 569 & 563 & 560\\
+New families & 7 & 224 & 124 & 111 & 111 & 110 & 108\\
+All families & 7 & 1,813 & 914 & 811 & 815 & 808 & 786\\
+\bottomrule
+\end{tabular}\end{center}
+{\small\textbf{Table 2.} Raw calls, before family weighting. Mix uses the sampled minimax-regret strategy. Floor is the sum of smallest certificates after learning the orders. The two sets have 32 and 259 fragments. The primary raw reduction is 51.88\%, distinct from $S=49.70\%$.}
+
+\point{Was the target informative?} Before extracting labels, 2,000 simulations under each of the GP and uniform laws all passed the cost threshold. An added exact check maximized each panel's GP cost over all orders. These worst cases are simultaneously possible under the product support. Nonnegative family weights preserve their lower bound on savings for every bootstrap draw. The worst mean and fifth percentile were 37.42\% and 28.18\%. Thus the cost target could not distinguish the quality of this policy's prior. For seven points the corresponding bounds were 27.92\% and 18.83\%.
+
+\point{Active comparisons.} Uniform minus GP was zero on each of the 32 primary panels. Only seven of those tables permit different counts on any order. In all 259 panels the family mean difference was $-0.0007$ calls (95\% interval $-0.0094$ to $0.0078$) at five points and $-0.0353$ ($-0.1302$ to $0.0468$) at seven. At five points GP saved 0.265 calls over degree in new families (0.076--0.500). The 227 fragments in previously represented generic families saved 52.01\% against exhaustive evaluation. In the primary set, removing the three unanimous panels gave 46.82\% savings. These secondary contrasts are descriptive.
+
+\point{Audit.} Direct comparisons against every permutation verified 2,590 arm decisions. Independent grouping of full orders by projection reproduced all 3,632,734 stop masks. This checks the implemented ordinal guarantee. It cannot establish that the reference resolves physically meaningful differences.
+
+\newpage
+\topic{04 \quad EXPLORATORY THEORY}{A sharp bound on excess queries}
+A planner may reach the shortest certificate for the observed order by luck. Can it stay within a fixed number of additional calls for every possible order? Define the hindsight size $c(w)=\min_{S\subseteq[n]}\{|S|: C(w|_S)\ne\varnothing\}$ and let $c_-(h)=\min_{w\in W(h)}c(w)$. The objective for a deterministic policy $\pi$ is $\max_w[Q_\pi(w)-c(w)]$. Both quantities are computable before reading the reference.
+
+\point{Proposition.} The smallest attainable worst excess, over policies that correctly certify one method, is $D(\varnothing)$, where
+\[
+ D(h)=\begin{cases}
+ |h|-c_-(h) & C(h)\ne\varnothing,\\
+ \displaystyle\min_{i\notin h}\max_{0\le r\le |h|} D(h+_ri) & C(h)=\varnothing .
+ \end{cases}
+\]
+For any integer cap $b\ge D(\varnothing)$, the cheapest policy in expectation under a positive law is obtained from the expected-cost recursion on page 3 by assigning infinite terminal cost whenever $|h|-c_-(h)>b$. This also tests infeasibility for smaller caps.
+
+\point{Proof.} Once certification is possible, stopping weakly dominates further purchases for every compatible truth. At this stop, the largest excess is the paid depth minus the smallest compatible certificate size. Otherwise the policy chooses an item and an adversary can realize every insertion rank. Each child can choose an independent continuation since observed histories separate the branches. Backward induction gives the stated value. For the capped problem, any path to an impermissible leaf violates the constraint. Infinite cost propagates through the sum for that action. Among remaining actions the partition of completions gives the ordinary expected-cost recursion. Positive support and finite depth give attainment whenever feasible. \hfill$\square$
+
+\point{Computation.} Propagate the minimum certified depth forward along every edge of the ordered-subset graph to obtain $c(w)$ at the leaves. Reduce these values back by child minima to recover $c_-$. Each pass is linear in the enumerated graph size. We also tested infeasibility at $D(\varnothing)-1$ for positive caps and replayed the selected policy on every permutation.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+&\multicolumn{4}{c}{Optimal worst excess (panels)} & Lower excess & Mean price\\
+$n$ & 0 & 1 & 2 & 3 & with cap & under GP\\
+\midrule
+5 &171&67&21&0&1&0.00133\\
+7 &102&70&84&3&15&0.00157\\
+\bottomrule
+\end{tabular}\end{center}
+{\small\textbf{Table 3.} All 259 fragments. Price is the mean increase in prior expected calls. At seven points eight worst excesses fell from three to two and seven from two to one. The capped policy used 813 realized calls versus 815. On fragment 129 at five points the cap reduced worst excess from two to one. Expected cost rose from 3.621 to 3.965 calls. Both policies used three on the observed order. These post hoc comparisons need a new test.}
+
+\newpage
+\topic{05 \quad MEASURED COST}{Paired quantum calculations on eight fragments}
+\point{Sampling and execution.} From each generic family we considered its smallest cc-pVDZ basis, breaking ties by hash, and retained the eight smallest representatives. Only fragment 4 belongs to the primary set. In seeded panel order we alternated the first arm. Both arms recomputed predictors and plans. For each purchased geometry we ran restricted closed-shell density-fitted Hartree--Fock with cc-pVDZ-JKFIT and then all-electron density-fitted MP2 with cc-pVDZ-RI in PySCF 2.11.0 [7]. Both used cc-pVDZ orbitals. The SCF tolerance was $10^{-9}$ with an 80-cycle limit and a positive orbital gap required. We rounded total energies to $10^{-7}$ hartree and broke ties by index.
+
+\begin{center}\small
+\begin{tabular}{@{}rrlrrrrcc@{}}
+\toprule
+ID & Basis & First & Full s & GP s & Calls & Method & External & Stable\\
+\midrule
+98  &179&Full&106.17&21.36&2&0&Yes&No\\
+384 &155&GP&66.36&37.29&3&0&Yes&Yes\\
+201 &198&Full&89.64&46.10&2&0&Yes&Yes\\
+48  &170&GP&85.09&33.22&2&1&Yes&No\\
+133 &137&Full&19.59&0.12&0&0&Yes&Yes\\
+0   &198&GP&140.29&44.46&2&2&Yes&No\\
+205 &202&Full&161.43&48.49&2&0&No&No\\
+4   &195&GP&108.13&54.44&3&1&No&No\\
+\midrule
+Total&&&776.71&285.48&16&&6/8&3/8\\
+\bottomrule
+\end{tabular}\end{center}
+{\small\textbf{Table 4.} Process CPU seconds. Full bought five references per row. IDs count fragments from zero. Methods 0, 1 and 2 denote GFN2-xTB, GFN1-xTB and MMFF94s. External indicates membership of the MP2-selected method in the published-reference optimum set. Stable refers to the full MP2 perturbation check.}
+
+\point{Resource accounting.} We used up to three concurrent worker processes with one computational thread each on a cloud Xeon Platinum 8573C. Times include in-memory geometry loading, predictors, planning, acquisition and stopping. They exclude imports, downloads, prior geometry optimization, writing and verification. Other computations overlapped the experiment. Summed arm wall times were 783.09 and 286.11 seconds. Concurrency makes these sums different from job duration. The primary external replay has no measured quantum cost saving.
+
+\point{Sensitivity.} All 56 single points succeeded. The 16 repeated totals matched the full arm. Relative to exhaustive acquisition the CPU reduction was 63.25\%. We allowed each of the five MP2 energies to vary independently by $\pm0.05$ kcal/mol and admitted either order at touching endpoints. Only three selected methods remained optimal under every allowed ordering. This is a deterministic stress test, with no probabilistic interpretation as uncertainty in MP2. The change in reference and precision matters even on tiny panels.
+
+\newpage
+\topic{06 \quad DISCUSSION}{What remains after the certificate?}
+\point{A narrow decision.} The objective is to select one rank-loss minimizer from three predictors on a fixed finite set. For 20 of 32 primary panels several methods attained the same minimum. For 20 panels a deterministic policy can attain the certificate floor on every truth. The identical counts refer to distinct properties. Estimating absolute energy errors, identifying every optimal predictor and finding a global conformational minimum would require different stopping criteria.
+
+\point{Precision.} No selected pair tied in the published decimal reference. All measured dihedrals were within $0.008^\circ$ of their targets. No pair had identical coordinate arrays, yet 39 fragments had matching indexed interatomic distances to $10^{-9}$ \AA{} at $\pm75^\circ$. At five points 58 fragments had exact ties in at least one predictor. Excluding such panels left 23 primary fragments and 47.50\% family-weighted savings. Separately allowing $\pm0.05$ in the native external file scale left 23 of 32 primary and 177 of 259 total GP selections optimal for every permitted order. This exploratory stress test assumes no conversion to chemical units. Floating-point ties may vary across installations.
+
+\point{Scope of inference.} The family bootstrap describes variation in this selected archive under resampling of observed families. Twenty-two groups are few. A zero empirical interval for the primary GP contrast does not establish equivalence. The seven-point sampled mixture saved 0.053 calls per family on average versus GP in the enlarged set (interval 0.001--0.133). Only nine counts differed. Multiple secondary analyses, one randomization and shared data limit inference. Fragment families are imperfect proxies for independence. Other menus and more diverse predictors may behave differently.
+
+\point{Next independent test.} Work on adaptive decision making and algorithm execution [8--10] motivates separating inference from certification. Before locking a fresh study, calculate the maximum possible difference between competing policies using structure-only inputs. Register a meaningful active comparison, precision policy, sample size and failure rule. Have an independent party keep a new reference table. None of the present data can now serve as an unseen replication. A priority review of instance-optimal decision trees and robust Bayesian planning is still required.
+
+\point{Availability.} The phase-five archive includes the policy tables, every decision trace, input hashes and live CPU logs. The offline audit reruns without downloading models. Recomputing inputs requires the source archives and a C++17 compiler.\par
+{\large\sffamily\bfseries\color{ink}Data, software and methodological references}\par
+\begingroup\small\setlength{\parskip}{2pt}
+[1] Pfizer R\&D. \href{https://github.com/pfizer-opensource/TorsionNet/tree/0bce68044fbbd2de5d06d4143bae9ee6b4eb3ad8}{TorsionNet, distribution and optimized QM geometries}. MIT license.\par
+[2] Folmsbee and Hutchison. \href{https://github.com/ghutchis/conformer-benchmark/tree/0109c8ec7cff3c10d3617ed65392fffc81492755}{Conformer benchmark archive}.
+[3] Grimme group. \href{https://github.com/grimme-lab/benchmark-37CONF8/tree/af5098b5b16ff01e27d9a309be815723c1f5ae71}{37CONF8}.\par
+[4] \href{https://github.com/tblite/tblite}{tblite 0.8.0}.
+[5] \href{https://www.rdkit.org/}{RDKit 2025.09.3}.
+[6] \href{https://github.com/untiojovial/AXISFORGE3D/blob/80013bcb260dbbb6e6b620f115a441e8cc020015/axisforge_bo/models.py}{AxisForgeBO, exact GP module}.\par
+[7] Sun et al. \href{https://doi.org/10.1063/5.0006074}{Recent developments in the PySCF program package}, 2020.\par
+[8] Neiswanger, Wang and Ermon. \href{https://proceedings.mlr.press/v139/neiswanger21a.html}{Bayesian Algorithm Execution}, ICML 2021.\par
+[9] Kossen et al. \href{https://proceedings.mlr.press/v139/kossen21a.html}{Active Testing}, ICML 2021.\par
+[10] Javdani et al. \href{https://github.com/personalrobotics/hyperedge_cutting}{Near Optimal Bayesian Active Learning for Decision Making}, AISTATS 2014.
+\endgroup
+\end{document}

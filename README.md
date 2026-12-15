@@ -1,5 +1,11 @@
 # BO_BIO · Selección certificada de rankings
 
+## Fase 5 · Validación externa en TorsionNet500
+
+[Resumen de una página](phase5/paper/resumen.pdf) · [Manuscrito](phase5/paper/main.pdf) · [Resultados y reproducción](phase5/README.md) · [Trazas](phase5/results/traces.csv) · [Réplica independiente pendiente](phase5/REPLICA.md)
+
+En 32 fragmentos de 22 familias nuevas, el GP y el plan uniforme alcanzaron el mínimo retrospectivo de 77 consultas sobre 160. El ahorro medio por familia fue del 49,7 %. Se comprobaron 259 fragmentos con cinco y siete geometrías. En ocho fragmentos de bajo coste, el GP redujo la CPU un 63,2 % frente a la evaluación exhaustiva. Solo tres decisiones resistieron perturbaciones independientes de ±0,05 kcal/mol. El protocolo fue local y los datos son públicos. La página 5 del manuscrito presenta una extensión exploratoria que limita el exceso de consultas en el peor caso.
+
 ## Fase 4 · Tiempos de química cuántica
 
 [Resumen en español](phase4/paper/resumen.pdf) · [Manuscrito](phase4/paper/main.pdf) · [Reproducción y límites](phase4/README.md) · [Energías](phase4/results/energies.csv)

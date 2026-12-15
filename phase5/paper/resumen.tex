@@ -1,0 +1,49 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,tikz,fancyhdr}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal]{hyperref}
+\definecolor{ink}{HTML}{143449}
+\definecolor{sea}{HTML}{006D69}
+\definecolor{clay}{HTML}{A74C21}
+\definecolor{fog}{HTML}{E8F3F2}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{sea}\textbf{BO\_BIO}\quad QUÍMICA COMPUTACIONAL}
+\fancyhead[R]{\small\sffamily\color{ink}Fase 5 \quad 15 dic 2026}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}Validación externa \quad / \quad Resultados y límites}
+\fancyfoot[R]{\sffamily\textbf{\thepage}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\newcommand{\topic}[2]{\noindent{\color{sea}\sffamily\bfseries #1}\par
+{\color{ink}\sffamily\LARGE\bfseries #2\par}\vspace{4pt}}
+\newcommand{\point}[1]{\textbf{\color{sea}#1}\enspace}
+\newcommand{\bb}[1]{\colorbox{fog}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{4pt}#1\vspace{4pt}}}}
+\makeatletter\let\readrows\@@input\makeatother
+\linespread{1.12}
+\begin{document}
+\topic{FASE 5 \quad / \quad RESUMEN}{¿De dónde sale el ahorro en cálculos cuánticos?}
+Tres métodos baratos ordenan distintas formas de una molécula por energía. Queremos elegir uno de los que más se acercan al orden de referencia. Cada cálculo caro revela la posición de una forma respecto a las que ya conocemos. Podemos parar en cuanto ningún resultado pendiente pueda quitarle al método elegido su condición de ganador, aunque haya empate.
+
+\bb{\point{Resultado principal.} En 32 fragmentos de 22 familias nuevas, el planificador con proceso gaussiano (GP) usó 77 de 160 consultas. Al dar el mismo peso a cada familia, el ahorro fue del \textbf{49,7\,\%} (intervalo del 95\,\% entre 43,2 y 55,9\,\%). Un planificador que consideraba igualmente probables todos los órdenes consiguió exactamente lo mismo en cada fragmento.}
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Consultas a la referencia & Completo & Uniforme & GP & Mínimo posible\\
+\midrule
+32 fragmentos, 5 formas & 160 & 77 & 77 & 77\\
+259 fragmentos, 5 formas & 1.295 & 568 & 569 & 560\\
+32 fragmentos, 7 formas & 224 & 111 & 111 & 108\\
+259 fragmentos, 7 formas & 1.813 & 811 & 815 & 786\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small La muestra amplia incluye los 32 casos principales. Los totales cuentan consultas sin ponderar. El mínimo es lo que bastaría para demostrar la decisión si supiéramos de antemano qué consultar.}
+
+\point{Qué explica el resultado.} Los datos de TorsionNet500 ya estaban calculados. Simulamos el acceso progresivo y comprobamos las 2.590 decisiones. Antes de extraer las energías vimos que la propia estructura de los rankings bastaba para superar el umbral fijado del 20\,\%, salvo fallos. La evidencia respalda la parada certificada. No demuestra una ventaja del GP sobre el control uniforme.
+
+\point{Cuánto tiempo se ahorró de verdad.} Ejecutamos cálculos DF-MP2 nuevos en ocho fragmentos de bajo coste. Pasamos de 40 a 16 cálculos, de 776,7 a 285,5 segundos de CPU. El ahorro fue del \textbf{63,2\,\%}. El método elegido siguió siendo óptimo en seis casos al cambiar a la referencia publicada. Solo tres decisiones resistieron todas las perturbaciones de $\pm0{,}05$ kcal/mol de las energías DF-MP2.
+
+\point{Qué añade la matemática.} Diseñamos una regla que limita el gasto adicional frente al mínimo de cada orden posible y, con esa garantía, minimiza el coste esperado por el GP. Al probar siete formas, redujo en una consulta el peor exceso en 15 de 259 fragmentos. Es una extensión exploratoria desarrollada después de conocer los resultados.
+
+\point{Qué queda abierto.} El protocolo se guardó localmente. Los datos son públicos y no hubo custodia independiente. Una réplica confirmatoria necesita otra muestra, una tolerancia química justificada y un control capaz de distinguir las estrategias.
+\end{document}
