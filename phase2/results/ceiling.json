@@ -1,0 +1,14 @@
+{
+  "total_vectors": 524288,
+  "aggregate_frontier": [
+    [
+      154,
+      41,
+      36
+    ]
+  ],
+  "shuffle_total": 474.20000000000005,
+  "oracle_total": 452,
+  "ceiling_pct": 4.6815689582454745,
+  "upper_bound_on_lower_percentile": 2.997257891245363
+}
