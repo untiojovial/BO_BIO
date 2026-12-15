@@ -1,0 +1,7 @@
+# Diagnóstico antes de extraer las etiquetas externas
+
+Dos mil réplicas bajo cada ley, con dos mil remuestras internas de las 22 familias. Las simulaciones suponen independencia de órdenes entre paneles condicionada a sus predicciones y ausencia de fallos. En los dos modelos se superó el objetivo en todas las réplicas. Se añadió una comprobación exacta posterior a la simulación y previa a la lectura de Energy. El ensayo físico ya está en ejecución y no interviene en esta regla.
+
+Para cada panel se recorren todas las permutaciones bajo el GP congelado. Al tomar el máximo de consultas por separado en cada panel se obtiene el mínimo simultáneo del ahorro sobre el producto de los espacios de órdenes. Cualquier remuestra con pesos no negativos respeta esa cota. En cinco puntos la media familiar mínima es 37,42 % y su percentil 5 es 28,18 %. Incluso en el peor caso se supera el umbral de 20 % si no hay fallos. El umbral se mantiene, dejando constancia de su incapacidad para discriminar la calidad del modelo. Para siete puntos los correspondientes valores son 27,92 % y 18,83 %. El contraste secundario entre uniforme y GP sigue siendo informativo. Puede oscilar entre −0,288 y +0,265 consultas de ventaja media para el GP en cinco puntos.
+
+Guardar los límites, las tablas de decisión y el protocolo antes de abrir la referencia. No modificar hipótesis, puntos ni muestra. Tratar la comparación de profundidad minimax en peor caso como análisis añadido. Es distinta de la mezcla minimax de arrepentimiento entre tres leyes.

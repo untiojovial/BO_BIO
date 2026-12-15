@@ -1,0 +1,3 @@
+law,mean,pass_rate,simulations,bootstraps,seed
+gp,0.4866666666666666,1.0,2000,2000,50512
+uniform,0.46026098484848477,1.0,2000,2000,50512
