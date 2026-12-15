@@ -1,0 +1,9 @@
+# Estudio secundario de intervalos
+
+Diseñado mientras transcurría la ejecución principal, con algunos conteos de consultas ya visibles. No cambia ninguna de sus decisiones. Sin calibración de límites con energías de los paneles. Prueba técnica de la fórmula con butano. Comparación descriptiva, sin aleatorización del orden entre este servicio y el principal.
+
+Usamos la misma planificación minimax. Tras resolver DF-RHF y transformar los factores de DF-MP2, evaluamos todos los pares ocupados salvo (0,0) y (1,1). Cada término omitido tiene una cota inferior diagonal y una superior de Cauchy–Schwarz. La primera actualización evalúa el de intervalo más ancho, la segunda el restante. Se intersectan las cotas. Se añade un margen numérico de 1e−8 hartree antes de completar. Este margen no es una garantía de aritmética de intervalos. Se comprueban la inclusión y la discrepancia con la implementación estándar.
+
+Para decidir, se consideran las extensiones de todos los órdenes compatibles con las cajas actuales, admitiendo contactos. Si no hay ganador común y la política elegiría la misma siguiente geometría en todos los órdenes observados, se pide esa geometría. En otro caso se estrecha la caja más ancha. En caso de empate exacto con todas las cajas completas se usa la regla por índice del protocolo.
+
+Tras parar el reloj se calculan aparte los términos pendientes sobre las geometrías adquiridas, solo para validación. Guardar tiempos, cobertura y cantidad de trabajo diferido. Los tiempos de validación aproximan la oportunidad de ahorro por evitar contracciones finales. El código estándar usa otro núcleo. Los tiempos entre ambos programas no aíslan el coste de esa diferencia. El servicio secundario usa un trabajador adicional durante parte del ensayo principal. Informar de la competencia por recursos.
