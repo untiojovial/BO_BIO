@@ -1,0 +1,11 @@
+cffi==2.1.1
+h5py==3.16.0
+numpy==2.3.5
+pillow==13.0.0
+pycparser==3.12
+pyscf==2.11.0
+rdkit==2025.9.3
+scipy==1.17.0
+setuptools==84.2.1
+tblite==0.8.0
+z3-solver==4.15.4.0
