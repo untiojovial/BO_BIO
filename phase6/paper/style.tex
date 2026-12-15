@@ -1,0 +1,25 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,tikz,fancyhdr}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal]{hyperref}
+\definecolor{ink}{HTML}{15334A}
+\definecolor{sea}{HTML}{006862}
+\definecolor{clay}{HTML}{A33E15}
+\definecolor{fog}{HTML}{E8F3F1}
+\newcommand{\running}[2]{\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{sea}\textbf{BO\_BIO}\quad #1}
+\fancyhead[R]{\small\sffamily\color{ink}#2}
+\fancyfoot[L]{\small\sffamily\color{ink}BO\_BIO\quad /\quad 06\quad \textcolor{sea}{\textbullet} \quad 15 Dec 2026}
+\fancyfoot[R]{\sffamily\textbf{\thepage}}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\linespread{1.17}
+\newcommand{\topic}[2]{\noindent{\color{sea}\sffamily\bfseries #1}\par
+{\color{ink}\sffamily\LARGE\bfseries #2\par}\vspace{3pt}}
+\newcommand{\point}[1]{\textbf{\color{sea}#1}\enspace}
+\newcommand{\bb}[1]{\colorbox{fog}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{4pt}#1\vspace{4pt}}}}
+\newcommand{\units}{\ensuremath{\mathrm{kcal\,mol^{-1}}}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\captiontext}[2]{{\small\textbf{#1.} #2\par}}
+\newcommand{\Q}{\hfill$\square$}
+\makeatletter\let\readrows\@@input\makeatother

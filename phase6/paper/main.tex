@@ -1,0 +1,249 @@
+\input{style}
+\running{COMPUTATIONAL CHEMISTRY}{Research article \quad / \quad Draft for review}
+\hypersetup{pdftitle={When to stop evaluating molecular conformers: certifying a ranking or its impossibility}}
+\begin{document}
+{\color{ink}\sffamily\bfseries\raggedright\fontsize{23}{26}\selectfont
+When to stop evaluating molecular conformers under energy uncertainty\par}
+{\large\color{sea}\sffamily Certificates for selecting a ranking or proving that none is robust\par}
+\smallskip
+\point{Abstract.} A benchmark curator can sometimes choose a predictor of relative conformer energies before computing a reference energy for every geometry. Close energies complicate this decision. We derive two sharp thresholds for a partial panel of energy intervals. One certifies a predictor that minimizes Kendall loss under every admissible ordering. The other proves that no remaining measurements can yield such a predictor. A path condition accounts for dependencies among unmeasured geometries. It also gives finite feedback for Bayesian planning. In twelve acyclic fragments with five geometries each, seven panels admitted a robust selection under independent perturbations of $\pm0.05$ \units. A Gaussian-process planner reached a valid selection or a proof of impossibility in 33 of 60 reference calls. Nine of the 27 avoided calls came from early impossibility proofs. A uniform planner used 34 calls. In a separate rank-only replay on 32 fragments from previously unrepresented graph families, both planners used 77 of 160 calls. An independent constraint solver and direct enumeration validated the threshold calculations across 40 five-point panels. The principal benefit was certified stopping. The influence of the acquisition prior was small in these tests.
+
+\begin{center}
+\begin{tikzpicture}[x=0.212cm,y=0.83cm,font=\small\sffamily]
+\fill[ink] (0,2) rectangle (60,2.72);
+\fill[sea] (0,.8) rectangle (17,1.52);
+\fill[clay] (17,.8) rectangle (33,1.52);
+\fill[black!8] (33,.8) rectangle (60,1.52);
+\node[white] at (30,2.36) {60 reference calls for exhaustive evaluation};
+\node[white] at (8.5,1.16) {17 to select};
+\node[white] at (25,1.16) {16 to abstain};
+\node[ink] at (46.5,1.16) {27 avoided};
+\draw[sea,very thick] (33,.55)--(51,.55);
+\draw[clay,very thick] (51,.55)--(60,.55);
+\node[sea] at (42,.17) {18};
+\node[clay] at (55.5,.17) {9};
+\end{tikzpicture}
+\end{center}
+\captiontext{Figure 1}{Accounting for all twelve panels. Seven positive decisions saved 18 calls. Five negative decisions saved another nine. Abstention means a proved lack of any robust method under the stated criterion. It never denotes a numerical failure.}
+\smallskip
+\point{Keywords.} Conformer benchmarking, rank aggregation, active testing, decision regions, Gaussian processes, robust selection.
+\par\smallskip
+{\small\textit{Manuscript status.} Integrated methods study with local design records and retrospective analyses. No public preregistration or third-party custody. Author and disclosure information awaits verification.}
+
+\newpage
+\topic{1 \quad INTRODUCTION}{A decision about methods}
+High-level calculations for many conformers are a substantial component of molecular benchmarking [1,2]. Consider a curator comparing three inexpensive predictors on a fixed panel of geometries. The target is a method with the fewest inversions relative to the reference order. A reference computation is useful only to the extent that it can affect which answers the curator can defend. Even after all calculations, the relative order of close energies may remain uncertain.
+
+\point{Two distinct obstacles.} Missing energies can make an otherwise unambiguous problem difficult. Conversely, more measurements at the same precision may never resolve a conflict. For example, suppose two methods agree everywhere except on one pair. If both energies of the pair have been measured and their uncertainty intervals overlap, either ordering is possible. Neither method wins for both orders. Measuring other geometries cannot fix the disagreement. Multiple methods and correlated ordering constraints require a more general test.
+
+\point{Relation to previous work.} Decision region determination allows several overlapping sets of hypotheses, any one of which suffices for a decision. Javdani et al. [3] develop a hyperedge-cutting approach for this setting. Bayesian algorithm execution [4] uses information about a computed output to select observations. Active testing [5] studies sample-efficient estimation of model performance. In our setting a purchase reveals a score, the tests create comparisons jointly, the loss is ordinal, and the final answer has to hold for every compatible order. The Gaussian process (GP) guides purchases. The proof of the returned decision is independent of its probability model.
+
+\point{Scope of the contribution.} We specialize these ideas to a finite, precision-limited Kendall decision. For a partially observed panel, we characterize the largest perturbation radius at which a selection is already guaranteed and the largest radius at which any completion could still make it possible. This yields an exact abstention rule and a finite representation of measured gaps. We also connect query planning to the smallest certificate one could exhibit with hindsight. General decision trees, hitting sets, dynamic programming and constrained rank aggregation are established techniques. We claim no priority for those techniques individually.
+
+\point{Empirical questions.} How much reference work can be avoided? How many panels retain a chemically interpretable selection when the uncertainty radius increases? Does an informative prior reduce cost relative to a strong model-independent control? We address these questions separately. Rank-only data from TorsionNet500 [6] quantify order-based savings. New density-fitted MP2 calculations permit an analysis in physical units. All panels use fixed geometries. We study neither conformer generation nor the identification of a global minimum, a population distribution or a universally best force field.
+
+\newpage
+\topic{2 \quad DECISION MODEL}{What does a measurement certify?}
+Let $n$ geometries have predictor orders $\pi_1,\ldots,\pi_M$. Lower energy ranks first. Predictor ties use local index. For a reference order $w$, let $d$ count discordant unordered pairs and define the allowable methods
+\[
+ A_k(w)=\{a:d(\pi_a,w)-\min_b d(\pi_b,w)\le k\}.
+\]
+The main criterion uses $k=0$. At $k=1$ the allowed loss is at most one inversion above the best loss on each order. This does not impose a one-inversion bound on the loss itself.
+
+\point{Measurement contract.} Measuring $i$ fixes an integer centre $y_i$. Its admissible energy is any real value in the closed interval $[y_i-r,y_i+r]$, with common integer $r\ge0$. Every combination of admissible energies is allowed, and either ordering is admitted at equality. Unmeasured centres range over all integers. Let $S$ denote the measured set. An answer $a$ is guaranteed if it is in $A_k(w)$ for every order of every completion. It is attainable if some completion makes it allowable for every order of that completion. If no method is attainable the answer is $\bot$. Otherwise continue unless a method is guaranteed.
+
+\point{Disagreements.} Orient the pairs on which $a$ and $b$ differ as $a$ orders them, forming $P_{ab}$. If $w$ reverses $t$ of those $p$ edges, then
+\[
+ d(\pi_a,w)-d(\pi_b,w)=2t-p.
+\]
+Only edges in $P_{ab}$ affect this difference. The resulting adversarial optimization is a form of constrained rank aggregation. Indeed $d(\pi_a,w)=\binom n2-d(\operatorname{rev}\pi_a,w)$.
+
+\point{Lemma 1.} In a full box, the maximum difference against $b$ is unchanged if one imposes only the edges $u\to v$ in $P_{ab}$ with $y_v-y_u>2r$.
+
+\textit{Proof.} All feasible orders obey those edges. Take a maximizing order under the reduced constraints. Retain the disagreements ordered as $b$ by this order. The retained relation is transitive, being the intersection of the maximizing order, $b$ and the reverse of $a$. For each retained precedence $v\to u$, the lower endpoint at $v$ is at most the upper endpoint at $u$, since strict separation the other way would violate a constraint. Assign each vertex the largest lower endpoint among itself and its retained predecessors. Transitivity keeps each assignment in its box and respects all retained precedences, with ties broken topologically. The resulting feasible order reverses at least as many disagreements. \Q
+
+\point{Certificate families.} For each rival and each order with $2t-p>k$, form a clause containing the edges of $P_{ab}$ reversed by that order. Let $\mathcal F_a$ collect inclusion-minimal edge sets hitting every clause over all rivals. An empty clause family gives $\mathcal F_a=\{\varnothing\}$. By Lemma 1, method $a$ is robust in a full box exactly when every edge of some $F\in\mathcal F_a$ is strictly separated as directed.
+
+\newpage
+\topic{3 \quad SHARP THRESHOLDS}{Two radii for each candidate}
+Define $G_a$ as the largest nonnegative integer radius already guaranteed and $P_a$ as the largest still attainable. Use $-1$ when none exists and $+\infty$ when unbounded. For $d\ge1$ put
+\[
+ B_d(u,v)=\left\lfloor\frac{y_v-y_u-d}{2d}\right\rfloor.
+\]
+Every $F\in\mathcal F_a$ is a directed acyclic graph since all its edges follow $\pi_a$. Let $d_F(u,v)$ be the longest directed path length in edges when a path exists. Use $\min\varnothing=+\infty$ and $\max\varnothing=-\infty$.
+
+\point{Theorem 1.} The following thresholds are exact.
+\begin{align*}
+ G_a &= \max\left\{-1,\max_{\substack{F\in\mathcal F_a\\ V(F)\subseteq S}}
+              \min_{(u,v)\in F} B_1(u,v)\right\},\\
+ P_a &= \max\left\{-1,\max_{F\in\mathcal F_a}
+              \min_{\substack{u,v\in S\\u\leadsto_F v}} B_{d_F(u,v)}(u,v)\right\}.
+\end{align*}
+Here $V(F)$ contains the endpoints of selected edges only. Return a method with $G_a\ge r$ or return $\bot$ if $\max_a P_a<r$. In every other case neither response is justified by the measured centres.
+
+\textit{Proof.} For a guarantee, measured intervals are fixed and every unmeasured coordinate is unrestricted. In Lemma 1 one can replace unrestricted coordinates by sufficiently wide finite intervals, imposing no extra strict separations. Every order compatible with the measured intervals is realizable by choosing the missing centres at measured endpoints or outside their range, allowing ties. Hence a guarantee requires and suffices to have a hitting set entirely supported by strictly separated measured edges. Integer centres turn each separation into $y_v-y_u\ge2r+1$. This gives $G_a$.
+
+For attainability, fix a hitting set. Summing the inequalities along each path with measured endpoints gives $y_v-y_u\ge d_F(u,v)(2r+1)$. Conversely, initialize unmeasured vertices with an integer lower bound smaller than every measured centre by more than $n(2r+1)$. If none is measured, any common lower bound suffices. In topological order, raise each unmeasured centre to at least the largest predecessor centre plus $2r+1$. No measured vertex needs to move, since each propagated bound originates either at a sufficiently low initialization or at a measured ancestor satisfying the path inequality. This constructs a completion. Maximizing over the hitting sets gives $P_a$. \Q
+
+\bb{\point{Why paths matter.} At radius one, $u\to z\to v$ requires two gaps of at least three. With measured centres zero and five, each edge can be satisfied separately. No value of the missing centre satisfies both. At six, the value three works.}
+
+\newpage
+\topic{4 \quad ACQUISITION}{From certified feedback to a query policy}
+\point{Finite feedback.} At fixed $r$, record for every measured pair the signed digit
+\[
+ b_{uv}=\operatorname{sgn}(y_v-y_u)
+ \min\left(n-1,\left\lfloor\frac{|y_v-y_u|}{2r+1}\right\rfloor\right).
+\]
+Every path has length at most $n-1$, so $b_{uv}\ge d$ is exactly the required path test at length $d$. Thus $S$ and these digits suffice for both decisions at this radius. The digits do not determine exact numerical energies or the full GP posterior. We consider policies restricted to this feedback.
+
+\point{Bayesian planning.} Under a finite law on complete panels, let $h$ denote a feedback state, $M(h)$ its probability mass and $h'$ the distinct next states after buying $i$. With unit cost, the unnormalized expected remaining cost is zero at a certified answer, otherwise
+\[
+ V(h)=M(h)+\min_{i\notin S}\sum_{h'\text{ following }i} V(h').
+\]
+Children partition the compatible scenarios. Induction proves optimality under the finite law and stated feedback. The original order-only policies use insertion rank and stop in their internal model when all compatible permutations have a common winner. In the interval experiment they remain subject to Theorem 1. If their internal model would stop too soon, they use the static disagreement degree among available items. We also tested the digit recursion under 4,096 GP scenarios and under rowwise permutations of the simulated energies. On unseen feedback states we fall back to degree. These latter policies are exploratory.
+
+\point{Cost beyond hindsight.} For a deterministic policy $\pi$, let $Q_\pi(w)$ count purchases on world $w$ and let $c(w)$ be the smallest number of items sufficient to certify an answer for that world. In a finite feedback tree, put $c_-(h)=\min_{w\text{ compatible with }h}c(w)$.
+
+\point{Proposition 2.} The sharp worst excess over hindsight is obtained at the root of
+\[
+ D(h)=\begin{cases}
+ |S|-c_-(h)&\text{at a certificate},\\
+ \min_i\max_{h'\text{ following }i}D(h')&\text{otherwise}.
+ \end{cases}
+\]
+To minimize expected cost under a fixed feasible excess cap, assign infinite terminal cost to every leaf exceeding the cap in the recurrence for $V$. Include every possible child, even those with zero probability under the planning law.
+
+\textit{Proof.} Stopping at a certificate weakly dominates continuing on every compatible world. The adversary can select a completion with the smallest certificate there, or any realizable child at a nonterminal node. The policy chooses an independent continuation on each branch. Backward induction gives both results, since any infeasible child excludes its parent action. \Q
+
+\newpage
+\topic{5 \quad METHODS}{Reference calculations and comparisons}
+\point{New panels.} We fixed twelve acyclic fragments from the public TorsionNet500 geometry archive [6] before computing their MP2 references. These fragments had been excluded from the previous core-based screen. Among the 28 acyclic records, we took the twelve smallest cc-pVDZ basis sizes, breaking ties by zero-based fragment ID. This is a cost-selected computational sample. Each panel contains the archived geometries at $-150,-75,15,75,165$ degrees in deterministic hash order. Geometry optimization is upstream of the study. We did not query the archive's energy field for this experiment.
+
+\point{Electronic structure.} All calculations used neutral closed-shell inputs. We computed median-centred energies from GFN2-xTB, GFN1-xTB and MMFF94s [7,8]. The reference was density-fitted restricted Hartree--Fock (RHF) followed by all-electron density-fitted MP2 in cc-pVDZ, with cc-pVDZ-JKFIT and cc-pVDZ-RI auxiliary bases in PySCF 2.11.0 [9]. SCF tolerance was $10^{-9}$ with up to 80 cycles. We required convergence, a positive orbital gap and finite energies. Multiply total hartree energies by $627.5094740631\times10^6$ and round to the nearest integer to obtain centres in micro-\units. This grid defines the arithmetic contract. It implies no physical accuracy at that scale.
+
+\point{Perturbations.} We used a common radius of $0.05$ \units, selected to connect to the previous precision check. Two energies can exchange order at separations up to $0.10$ \units. This deterministic sensitivity radius is neither a calibration of MP2 error nor a statistical confidence bound. We also evaluated radii $0,0.01,0.025,0.10,0.20,0.50$ and the secondary criterion $k=1$. At radius zero equal rounded centres permit both orders. We retained all failures by design. There were none.
+
+\point{Plans.} The predictor matrix $X$ has geometries as rows. Our GP prior uses row medians as means and the AxisForgeBO Matérn-$5/2$ covariance on $X/\sqrt3$, length scale 2, amplitude 0.6 and diagonal noise variance $0.15^2$ [10]. We difference scores against slot zero, draw 4,096 Gaussian contrasts and count orders with additive smoothing of 0.5 per order. The uniform control optimizes the same ordinal tree under equiprobable orders. The degree rule prioritizes the largest sum of $v_{ij}(3-v_{ij})$ over pairs incident to item $i$, where $v_{ij}$ counts predictors preferring $i$ to $j$. Ties use local index.
+
+\point{Validation.} We used all five references once per fragment for retrospective replay and a subsequent fresh paired timing experiment. The supporting information gives resource accounting, independent checks, historical panel sources and sensitivity analyses. Design and initial code were committed locally as \code{90bbffe}. The paired comparison and replacement angle were specified after the primary results in \code{4e0df75}.
+
+\newpage
+\topic{6 \quad RESULTS}{How often is a robust answer possible?}
+\point{Primary result.} Seven of the twelve new panels allowed a common Kendall minimizer at the designated radius. Six had a unique robust method. The GP issued seven positive decisions after 17 calls and five proofs of impossibility after 16 calls. All five negative decisions were reached early. Requiring full evaluation on negative cases would have cost 42 calls. On each realized panel the GP attained the hindsight certificate size. The uniform policy used one more call in total, on fragment 456.
+
+\begin{center}
+\begin{tikzpicture}[x=1.81cm,y=0.25cm,font=\small\sffamily]
+\foreach \j in {0,3,6,9,12}{
+\draw[black!14] (0,\j)--(6,\j);
+\node[left] at (0,\j){\j};}
+\foreach \x/\lab in {0/0,1/0.01,2/0.025,3/0.05,4/0.10,5/0.20,6/0.50}{
+\node[below] at (\x,-.4){\lab};}
+\draw[black!45,dashed] (3,0)--(3,12.7);
+\draw[sea,very thick] (0,10)--(1,9)--(2,8)--(3,7)--(4,7)--(5,4)--(6,2);
+\draw[clay,thick,dashed] (0,12)--(1,12)--(2,11)--(3,11)--(4,10)--(5,8)--(6,6);
+\foreach \x/\a/\b in {0/10/12,1/9/12,2/8/11,3/7/11,4/7/10,5/4/8,6/2/6}{
+\fill[sea] (\x,\a) circle (2.35pt);
+\node[clay,inner sep=0pt] at (\x,\b){$\blacksquare$};}
+\node[sea,right] at (6.1,2){$k=0$};
+\node[clay,right] at (6.1,6){$k=1$};
+\node[rotate=90] at (-.67,6){Panels covered};
+\node at (3,-3.65){Reference radius (\units)};
+\end{tikzpicture}
+\end{center}
+\captiontext{Figure 2}{Coverage in twelve acyclic fragments. Sampled radii are equally spaced on the plot. Lines connect evaluated points only. The dashed vertical line marks the designated radius.}
+
+\begin{center}\small
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Panel source & $k$ & Covered & Full & Degree & Uniform & GP & Gap GP & Floor\\
+\midrule
+New acyclic &0&7/12&60&39&34&33&33&33\\
+Prior cyclic &0&3/8&40&18&18&18&18&18\\
+Development &0&17/20&100&46&41&41&41&39\\
+\midrule
+New acyclic &1&11/12&60&27&25&25&23&23\\
+Prior cyclic &1&8/8&40&5&4&4&4&4\\
+Development &1&20/20&100&24&24&25&20&18\\
+\bottomrule
+\end{tabular}
+\end{center}
+\captiontext{Table 1}{Coverage and total reference calls at radius 0.05. Gap GP uses truncated separations. The floor is the sum of smallest sufficient subsets, counting both selection and impossibility. Historical panels provide context and have different sampling designs.}
+
+\point{Dependence and ties.} Three acyclic fragments share a heavy-atom graph when elements are retained but bond order and stereochemistry ignored. Giving equal weight to the ten distinct graphs yielded 63.3\% coverage and 2.70 GP calls per panel. Four panels contained at least one pair of equal rounded reference centres. Two panels had no robust winner even at zero radius. A strict order imposed by index would conceal this ambiguity.
+
+\newpage
+\topic{7 \quad COST AND PRECISION}{Does the saving survive actual computation?}
+\point{Paired execution.} We ran fresh full and GP arms on the twelve new fragments, alternating which started first in seeded panel order. Each arm recomputed the inexpensive predictors and all purchased references. Across the two arms all 93 requested single points succeeded. The measured GP order of purchases and responses agreed with the archived replay for all fragments. A full reference evaluated in the companion arm never entered an acquisition decision.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Quantity & Full & GP & Reduction\\
+\midrule
+Reference calls &60&33&45.0\%\\
+Process CPU, s &375.45&218.36&41.8\%\\
+Summed wall intervals, s &376.10&218.70&41.8\%\\
+Setup CPU, s &1.62&2.02&\\
+\bottomrule
+\end{tabular}
+\end{center}
+\captiontext{Table 2}{Setup is included in the totals. Wall intervals overlap across workers. The preliminary complete-panel run and additional angle calculations are separate research expenses.}
+
+The ratio of summed CPU times gave a saving of 41.84\%. A descriptive paired percentile interval from 20,000 resamples of the ten heavy-graph groups was 24.28--59.49\%. Omitting one group at a time gave 35.16--46.93\%. Fragment 105 required no reference because the predictors agreed. Removing it left a 35.16\% CPU saving. The GP used more CPU on two fragments despite requesting fewer calls. Timing variability and unequal single-point costs preclude a universal conversion from counts to time.
+
+\point{Geometry dependence.} After seeing the primary data we replaced $-75^\circ$ by $-105^\circ$ for every acyclic fragment, recomputing one MP2 point and all cheap scores per panel. This removes the pair at $\pm75^\circ$. All seven previously covered fragments remained coverable and four more became coverable. None had tied rounded MP2 centres in the modified panel. The modification changes both distances and ranking patterns. Its effect cannot be assigned uniquely to symmetry. The chosen design for the main analysis remains unchanged.
+
+\point{Uncertainty in the predictors.} We separately allowed the inexpensive scores themselves to vary within independent boxes. With reference radius fixed at 0.05 and predictor radii $10^{-6}$, 0.01 and 0.05 \units, exact coverage in the original twelve was seven, five and four, respectively. In the modified panels it was eleven, eleven and ten. This full-panel analysis does not give early stopping guarantees for uncertain predictors.
+
+\point{Reference dependence.} Replacing the complete MP2 energies by the RHF energies obtained in their calculation, at the same radius, preserved five of the seven MP2 selections. This checks sensitivity to reference choice. Neither reference provides an experimental ground truth.
+
+\newpage
+\topic{8 \quad TRANSPORT AND LIMITATIONS}{How much value comes from the prior?}
+\point{Historical external replay.} In a separate rank-only evaluation, we screened 500 TorsionNet fragments against preceding datasets [1,2]. One representative per new element-labelled heavy-atom 2-core yielded 259 fragments. The primary 32 had 22 generic core families absent from the screen, even after removing element types. Decision tables were saved locally before extracting the energy field. The archive is public and the geometries already reflect the optimization procedure. No independent custodian restricted access.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Cohort & Points & Full & Degree & Uniform & GP & Mixture & Floor\\
+\midrule
+New families &5&160&84&77&77&77&77\\
+Expanded &5&1,295&623&568&569&563&560\\
+New families &7&224&124&111&111&110&108\\
+Expanded &7&1,813&914&811&815&808&786\\
+\bottomrule
+\end{tabular}
+\end{center}
+\captiontext{Table 3}{Historical ordinal calls. The mixture minimizes maximum expected regret over three planning laws. It differs from the deterministic instance-wise excess bound. The expanded cohort contains the new families. Seven-point menus reuse the first five points.}
+
+On five points, equally weighting the 22 family means gave 49.70\% GP savings against full evaluation (95\% family bootstrap interval 43.18--55.91\%). The lower one-sided fifth percentile was 44.24\%. A check before energy extraction showed that even adversarial orders gave a fifth percentile of at least 28.18\%. Thus the cost target of 20\% could not distinguish the informativeness of this prior. On the observed orders both planners used the same count in all 32 cases. The designs allowed different counts on only seven panels.
+
+\point{Comparison with hindsight.} Applying Proposition 2 to the 259 seven-point menus reduced worst excess by one on 15 panels. The remaining GP policies already attained the optimal worst excess. Mean prior expected cost increased by 0.00157 calls per panel. Realized calls changed from 815 to 813. This analysis was developed after label extraction and requires fresh validation.
+
+\point{Earlier negative test.} A different multilevel interval simulation on 32 eligible systems from 37CONF8 [2] compared the GP with shuffled hypothetical predictions. The observed cost advantage was 0.264\% (paired interval $-0.790$ to $1.378$\%), below the prespecified 5\% threshold. The pricing and feedback in that study differ from Table 3. We report it to qualify the evidence for prior-specific improvements.
+
+\point{Interpretation.} The controls favor a narrow conclusion. A certificate can save work even when a learned ordering of queries adds little. Any claim of GP superiority would require a more discriminating comparison with the same verifier and precision criterion.
+
+\newpage
+\topic{9 \quad DISCUSSION}{A proof concerns a specified decision}
+\point{Implications.} Benchmarking reports should separate the proportion of panels with a robust selection from the cost of obtaining a valid decision. A policy that frequently proves impossibility can be inexpensive while offering few actionable choices. The two thresholds make this distinction explicit. When a robust selection is impossible, an investigator may seek a more precise reference, change the panel or redefine tolerable loss. Each choice changes the scientific question.
+
+\point{Limits.} We used few predictors and small, cost-selected panels of related molecules. The two xTB predictors share methodological ancestry. Correlations between physical errors are not modelled. The boxes are stress tests and can be conservative. The exact algorithms enumerate permutations and minimal transversals, which may grow factorially and exponentially. The numerical study supports small panels only. Simulated costs and query counts should not be read as end-to-end savings in generating the underlying geometries.
+
+\point{Independent validation.} A future test should reserve new structures and reference measurements with a third party, choose the reference precision on chemical grounds and specify the allowable rank loss in advance. Potential contrasts between candidate policies can be bounded without targets to avoid a trivially satisfied efficiency objective. The present cohorts are now development evidence.
+
+\point{Data and code.} Supporting materials include complete paths, thresholds, matched timings, an independent verifier and a script for local reproduction. The supplied snapshot is a local research archive. Permanent deposition, author declarations and reuse clearance remain pending. Details of roles for generative AI and a release checklist accompany the draft.
+
+{\large\sffamily\bfseries\color{ink}References}\par
+\begingroup\small\setlength{\parskip}{3pt}
+[1] Folmsbee, D. and Hutchison, G. R. \href{https://doi.org/10.1002/qua.26381}{Assessing conformer energies using electronic structure and machine learning methods}. \textit{Int. J. Quantum Chem.} e26381. \href{https://github.com/ghutchis/conformer-benchmark/tree/0109c8ec7cff3c10d3617ed65392fffc81492755}{Benchmark archive}.\par
+[2] Sharapa, D. I. et al. \textit{ChemPhysChem} 20, 92--102 (2019). \href{https://doi.org/10.1002/cphc.201801063}{DOI 10.1002/cphc.201801063}. \href{https://github.com/grimme-lab/benchmark-37CONF8/tree/af5098b5b16ff01e27d9a309be815723c1f5ae71}{37CONF8 archive}.\par
+[3] Javdani, S. et al. \href{https://proceedings.mlr.press/v33/javdani14.html}{Near Optimal Bayesian Active Learning for Decision Making}. AISTATS, PMLR 33 (2014).\par
+[4] Neiswanger, W., Wang, K. A. and Ermon, S. \href{https://proceedings.mlr.press/v139/neiswanger21a.html}{Bayesian Algorithm Execution: Estimating Computable Properties of Black-box Functions Using Mutual Information}. ICML, PMLR 139 (2021).\par
+[5] Kossen, J. et al. \href{https://proceedings.mlr.press/v139/kossen21a.html}{Active Testing: Sample-Efficient Model Evaluation}. ICML, PMLR 139 (2021).\par
+[6] Pfizer R\&D. \href{https://github.com/pfizer-opensource/TorsionNet/tree/0bce68044fbbd2de5d06d4143bae9ee6b4eb3ad8}{TorsionNet, optimized geometries for 500 fragments}. Git revision \code{0bce680}, MIT.\par
+[7] \href{https://github.com/tblite/tblite}{tblite}, version 0.8.0, single-point GFN2-xTB and GFN1-xTB.\par
+[8] \href{https://www.rdkit.org/}{RDKit}, version 2025.09.3, graph handling and MMFF94s energy evaluation.\par
+[9] Sun, Q. et al. \href{https://doi.org/10.1063/5.0006074}{Recent developments in the PySCF program package}. \textit{J. Chem. Phys.} 153, 024109 (2020). Version 2.11.0.\par
+[10] \href{https://github.com/untiojovial/AXISFORGE3D/blob/80013bcb260dbbb6e6b620f115a441e8cc020015/axisforge_bo/models.py}{AxisForgeBO, exact GP module}. Git revision \code{80013bc}, Apache 2.0.
+\endgroup
+\end{document}

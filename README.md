@@ -1,5 +1,13 @@
 # BO_BIO · Selección certificada de rankings
 
+## Fase 6 · Artículo integrado y sensibilidad química
+
+[Resumen](phase6/paper/resumen.pdf) · [Artículo](phase6/paper/main.pdf) · [Suplemento](phase6/paper/supplement.pdf) · [Código y reproducción](phase6/README.md) · [Evaluación editorial](phase6/editorial/REVIEW.md)
+
+En doce fragmentos acíclicos, a ±0,05 kcal/mol, se certificaron siete selecciones y cinco casos de imposibilidad. El GP necesitó 33 de 60 consultas y el control uniforme 34. En una comparación física independiente de los recuentos simulados, la CPU bajó de 375,45 a 218,36 segundos. Los ensayos incluyen 165 nuevos cálculos DF-MP2. El artículo sigue en revisión interna, sin depósito público ni envío.
+
+Con el entorno de fase 4 activo, ejecutar `python -m phase6.demo --id 134` para ver una prueba negativa y `bash phase6/reproduce.sh offline` para reconstruir las tablas.
+
 ## Fase 5 · Validación externa en TorsionNet500
 
 [Resumen de una página](phase5/paper/resumen.pdf) · [Manuscrito](phase5/paper/main.pdf) · [Resultados y reproducción](phase5/README.md) · [Trazas](phase5/results/traces.csv) · [Réplica independiente pendiente](phase5/REPLICA.md)

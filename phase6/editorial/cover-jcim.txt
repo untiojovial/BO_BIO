@@ -1,0 +1,18 @@
+Draft for author review
+Journal of Chemical Information and Modeling
+
+Dear Editors,
+
+Please consider “When to stop evaluating molecular conformers under energy uncertainty” as a research article.
+
+Choosing a method to reproduce a conformational energy ranking can depend on differences too small to support a stable choice. Our procedure tests whether the measurements already support a common Kendall minimizer and whether any completion of the reference panel can still support one.
+
+We compare GFN2-xTB, GFN1-xTB and MMFF94s against density-fitted MP2 on fixed torsion geometries. Under independent reference perturbations of ±0.05 kcal/mol, seven of twelve acyclic fragments admitted a robust selection. In a separate exploratory analysis, replacing one torsion angle per fragment increased coverage to eleven. We also evaluate the effects of changing the electronic reference and perturbing predictor scores.
+
+The manuscript includes measured computational costs, exact small-panel bounds and a separate large archival ranking comparison. We identify the limitations of a cost-selected panel and report the small differences between Bayesian and uniform planners.
+
+Thank you for your consideration.
+
+Sincerely,
+
+[Corresponding author, affiliation and contact pending confirmation]

@@ -1,0 +1,28 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\definecolor{ink}{HTML}{15334A}
+\definecolor{sea}{HTML}{006862}
+\definecolor{clay}{HTML}{A33E15}
+\begin{document}
+\begin{tikzpicture}[font=\sffamily,text=ink]
+\node[anchor=west,font=\sffamily\bfseries\large] at (0,3.8){When can a conformer benchmark stop?};
+\node[anchor=west] at (0,3.1){Five geometries};
+\foreach \x/\lab in {0.4/A,1.18/B,1.96/C,2.74/D,3.52/E}{
+\draw[ink,thin] (\x,2.2) circle (.26);
+\node at (\x,2.2){\lab};}
+\foreach \x in {0.4,1.96}{
+\fill[ink] (\x,2.2) circle (.27);
+\node[text=white] at (\x,2.2){\ifdim\x pt<1pt A\else C\fi};}
+\node[anchor=west,font=\sffamily\small] at (0,1.48){Measure selected energies};
+\draw[->,thick,ink] (4.1,2.2)--(4.83,2.2);
+\draw[sea,very thick] (5.16,2.84)--(5.96,2.84) (6.6,2.84)--(7.4,2.84);
+\draw[clay,very thick] (5.62,1.63)--(6.42,1.63) (6.11,1.4)--(6.91,1.4);
+\foreach \x/\y in {5.56/2.84,7/2.84,6.02/1.63,6.51/1.4}{\fill[ink] (\x,\y) circle (.066);}
+\node[anchor=west,text=sea,font=\sffamily\bfseries] at (7.77,2.84){7 robust selections};
+\node[anchor=west,text=clay,font=\sffamily\bfseries] at (7.77,1.52){5 proved impossible};
+\draw[ink!25] (0,0.88)--(11.9,0.88);
+\node[anchor=west,font=\sffamily\bfseries] at (0,0.39){33 of 60 DF-MP2 calls};
+\node[anchor=east] at (11.9,0.39){12 fragments \quad $\pm$0.05 kcal/mol};
+\end{tikzpicture}
+\end{document}

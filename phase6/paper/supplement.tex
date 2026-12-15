@@ -1,0 +1,66 @@
+\input{style}
+\running{SUPPORTING INFORMATION}{Robust molecular ranking}
+\begin{document}
+\topic{S1 \quad ELECTRONIC STRUCTURE}{Matched calls and critical radii}
+The fragment identifier is the zero-based block number in the Pfizer TorsionNet500 optimized geometry SD file. Each block contains 24 records. A torsion angle $\theta$ has slot $11+\theta/15$. Local indices follow ascending SHA-256 digests of the strings \code{bo5/angle/i/theta} with decimal fragment and angle substituted. This order was inherited from the earlier five-angle design.
+
+\begin{center}\small
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}rrlrlrlrr@{}}
+\toprule
+ID & Basis & First & Path & Pick & Radius & Alt. & Full s & GP s\\
+\midrule
+\readrows{systems.tex}
+\bottomrule
+\end{tabular}
+\end{center}
+\captiontext{Table S1}{Paired run in scheduled order. Basis counts spherical cc-pVDZ functions. The GP path lists local item indices from left to right. Picks 0, 1, 2 denote GFN2-xTB, GFN1-xTB and MMFF94s. Radius is the largest integer-grid half-width converted to \units{} at which any method is robust on the full panel. None means failure even at zero. Alt. reports coverage after the angle replacement at the main radius. Times are process CPU seconds.}
+
+\point{A concrete abstention.} In fragment 134 the GP bought slots 0 and 2. Their rounded MP2 centres were both $-146737048315$ micro-\units. GFN2-xTB placed 2 first in this pair while the other two methods preferred 0, with predictor differences below $2\times10^{-11}$ \units. All other comparisons agreed among the three rankings. Either orientation can occur even at zero radius. No other reference can change this conclusion. Tiny numerical distinctions in the predictors motivate the joint sensitivity analysis in S3.
+
+\point{Timing.} The initial 60 complete calculations consumed 401.04 process CPU seconds including setup. Their times were excluded from the paired comparison. We used one thread per process and up to three concurrent worker processes on a shared Xeon Platinum 8573C machine. Inputs and software were warm. Arms timed in-memory structure handling, cheap scores, planning, the stopping rule and purchased references. Imports, downloads, file writes and audit were excluded. The paired run and the twelve additional angles used fresh calculations. The total new work was $60+60+33+12=165$ single points. Extra-angle computations followed each pair. The two timing arms are repeated computations on known panels.
+
+\newpage
+\topic{S2 \quad SENSITIVITY}{Every prespecified radius and both loss criteria}
+\begin{center}\small
+\begin{tabular}{@{}rrr rrrrrrr@{}}
+\toprule
+$k$ & Radius & Cov. & Unique & Deg. & Unif. & GP & Gap & Perm. & Floor\\
+\midrule
+\readrows{sweep.tex}
+\bottomrule
+\end{tabular}
+\end{center}
+\captiontext{Table S2}{Twelve acyclic panels, 60 exhaustive calls. Coverage counts panels with a robust selection. Unique counts panels with exactly one such method. Gap and Perm. use the exploratory finite-gap planner under GP and within-draw shuffled scores. Entries to the right of Unique count calls.}
+
+\point{Rank-only and gap priors.} The three cheap scores are centred separately by their medians over the five geometries. Let $K$ be the GP covariance on $X/\sqrt3$ after adding $0.15^2 I$. For $i,j>0$, the contrast covariance is $K_{ij}-K_{i0}-K_{0j}+K_{00}$. Samples are drawn relative to slot zero. The seed is derived by applying the phase-four hash function to $60000+$ fragment ID. In gap planning, simulated relative scores are rounded to micro-\units. A second generator with seed increased by one shuffles each draw independently for the control. The empirical law uses equal sample weights and no extra smoothing. Across all 560 panel, loss and radius combinations the GP digit planner used three degree fallback actions and its shuffled counterpart used four.
+
+\point{Coverage and complexity.} For $n=5$, there are 120 strict orders, 32 measured subsets and ten pairs. The possible digit values per pair run from $-4$ to 4. We need represent only states reached in the sample for empirical planning. The theorem itself uses no samples. Minimal hitting sets are constructed by extending an uncovered clause one edge at a time and deleting supersets. Since a certificate intersects each processed clause, induction retains a subset of every possible certificate. Directed longest paths are then obtained in candidate order. There is no polynomial-size guarantee.
+
+\newpage
+\topic{S3 \quad INDEPENDENT CHECKS}{What was verified?}
+\point{Separate algorithm.} For every reference permutation $w$ the verifier computes each predictor loss directly from its scores, comparing pairs in $w$. It marks $w$ as adverse for method $a$ if its loss exceeds the smallest loss by more than $k$. To exclude that permutation, some pair ordered $u$ before $v$ by $w$ must satisfy $y_u-y_v>2r$. If none does, placing each item at the running maximum of lower endpoints realizes $w$ with allowed ties. This argument uses all pairs and does not rely on the disagreement lemma.
+
+For the guarantee we take the smallest radius at which any adverse order is feasible on the observed subset, then subtract one grid unit. To test attainability, Z3 receives one disjunction over all pairs per adverse order, integer centre variables, equalities for the purchased centres and the requested radius. A finite threshold is checked on both sides when nonnegative. For $-1$ we require unsatisfiability at zero. For infinity we test above the span of measured energies. At that separation no chosen path can connect two measured anchors. A feasible set of strict separations at this test therefore extends to any larger radius.
+
+The checker examined $40\times2\times32\times3=7680$ pairs of thresholds using 8,285 solver calls. It checked the 2,800 trajectories for distinct purchases, stopping at the first valid answer, and correctness of the answer. A solver timeout is an audit error. No mismatch or timeout occurred. These are repeated checks of algorithms, not 2,800 independent chemical observations.
+
+\point{Joint perturbations.} Let $\mathcal R$ be the set of allowable reference orders, and $\Pi_a$ the orders realizable after perturbing the scores of predictor $a$. Under a Cartesian product of score boxes, the worst excess loss of choosing $a$ equals
+\[
+ \max\left(0,\max_{w\in\mathcal R}\max_{b\ne a}
+ \left[\max_{\pi\in\Pi_a}d(\pi,w)-\min_{\sigma\in\Pi_b}d(\sigma,w)\right]\right).
+\]
+The two extrema can be attained jointly since they refer to distinct predictors and are independent of the reference. Comparing a method with itself contributes exactly zero. We evaluated the expression by enumeration, with the primary reference radius held fixed. This is a separate full-panel diagnostic. Theorem 1 assumes fixed predictor orders.
+
+\point{Additional controls.} For the CPU ratio, resample ten heavy-graph groups with replacement, carrying all fragments within each selected group and preserving arm pairs. Form one minus the ratio of summed times per resample. The percentile interval uses 20,000 draws and seed 60199. The interval describes resampling of the observed groups only. In the alternate-angle and RHF analyses only the reference or geometry indicated was changed. The twelve fragments were retained regardless of ambiguity.
+
+\newpage
+\topic{S4 \quad PROVENANCE}{Cohorts, software and study chronology}
+\point{Earlier panels.} The development timing set comprises 20 small acyclic systems with constrained MMFF relaxations before electronic structure evaluation. The eight earlier cyclic systems used the smallest cc-pVDZ representatives of different generic families in the 259-fragment archive cohort. For the common sensitivity grid we reused full-arm MP2 energies with the new integer centre convention. Historical economic comparisons used rounded-hartree order with index tie breaking. These produce different decisions at tied energies.
+
+\point{Earlier external data.} In the TorsionNet500 screen, removing two prior graphs, 28 acyclic records, 135 previously represented typed cores and 76 duplicate typed cores left 259 fragments from 64 generic families. Recursively deleting heavy vertices of degree below two yields the core. Family signatures also remove element types. One representative per typed core was selected by hash. Earlier XYZ connectivity was inferred from covalent radii and may contain errors. The rank-only replay used decimal \code{Energy} values as published and broke exact ties by index. The family bootstrap drew 20,000 samples with seed 50311. The control mixture optimized expected regret against three planning laws within 0.001 calls. Rank smoothing assigned 0.5 pseudo-counts per permutation, comprising 1.44\% of the five-point law and 38.09\% of the seven-point law.
+
+\point{History of the claims.} The earlier 37CONF8 comparison simulated a three-level tariff and an anchor. Its locally specified GP benefit against the shuffled control did not meet the criterion. Synthetic experiments then tested path obstructions, simulation-based acquisition and minimax regret. Subsequent measured work used a rank sensor. The primary TorsionNet selection, protocol and rank policies were committed in \code{bd5880f}, \code{82f007b} and \code{210a518}. The instance-wise cap came after that evaluation. The new acyclic criteria appear in \code{90bbffe}. Gap planning, graph-resampled timing intervals, a change to RHF, joint predictor perturbations and the additional angle are exploratory. No cohort in this archive remains a concealed test.
+
+\point{Reproduction.} The companion archive uses Python 3.12.14, NumPy 2.3.5, SciPy 1.17.0, RDKit 2025.9.3, tblite 0.8.0, PySCF 2.11.0 and z3-solver 4.15.4.0. After installing the pinned requirements, run \code{bash phase6/reproduce.sh offline} from the root. The command reconstructs decisions from recorded energies and stored GP parameters, independently verifies thresholds and compares derived tables byte for byte. The live option reruns the chemistry in a separate directory. Input URLs, checksums and data-use notes are in the repository. A separate recorded CPU value should not be expected to reproduce exactly.
+\end{document}

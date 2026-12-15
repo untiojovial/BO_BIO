@@ -1,13 +1,11 @@
 """Reproduce the 40-panel audit from local electronic structure and GP records."""
 import argparse
-import csv
 from pathlib import Path
 import json
-from itertools import groupby
 import numpy as np
 from phase4.chem import FACTOR,key
 from phase5.cohort import save,read
-from .radius import ITEMS,SUBSETS,INF,rankings,compile_rules,all_limits,verdict
+from .radius import ITEMS,SUBSETS,rankings,compile_rules,all_limits,verdict
 from .planner import ARMS,Policies,samples
 from .reference import ROOT,IDS
 

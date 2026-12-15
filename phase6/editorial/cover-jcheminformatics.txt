@@ -1,0 +1,18 @@
+Draft for author review
+Journal of Cheminformatics
+
+Dear Editors,
+
+Please consider “When to stop evaluating molecular conformers under energy uncertainty” as a research article.
+
+A curator comparing low-cost conformer rankings may face two different reasons to stop paying for reference calculations. A common winner may already be certain, or no remaining measurement at the specified precision can produce one. Our manuscript derives exact thresholds for both decisions from the measured energy gaps and the structure of pairwise ranking disagreements.
+
+The study provides an implementation, per-panel records and an independent integer constraint audit. In a paired experiment on twelve acyclic fragments, the procedure used 33 of 60 DF-MP2 reference calls and reduced process CPU time by 41.8%. Seven panels admitted a robust selection and five allowed a proof of impossibility. A uniform planner used 34 calls in replay. We therefore emphasize the stopping test and report how geometry selection and perturbations of the predictors affect coverage.
+
+We believe that the decision procedure, reproducible chemical benchmarks and explicit treatment of unresolved rankings will be useful to researchers designing computational model evaluations.
+
+Thank you for considering the manuscript.
+
+Sincerely,
+
+[Corresponding author, affiliation and contact pending confirmation]

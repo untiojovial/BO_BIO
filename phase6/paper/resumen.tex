@@ -1,0 +1,28 @@
+\input{style}
+\running{QUÍMICA COMPUTACIONAL}{Resultados principales \quad / \quad Fase 6}
+\begin{document}
+\topic{RESUMEN}{Cuándo dejar de calcular energías}
+Queremos elegir cuál de tres métodos baratos ordena mejor cinco formas de una molécula. Si dos energías son muy próximas, una pequeña variación puede invertir su orden. ¿Merece la pena pagar el siguiente cálculo si ya sabemos que ningún método podrá ganar en todos los órdenes admisibles?
+
+\bb{\point{El resultado.} En doce fragmentos, el algoritmo tomó una decisión demostrable con 33 de 60 cálculos de referencia. Pudo elegir un método en siete casos. En los otros cinco demostró que, a la precisión fijada, ninguna medición pendiente podía resolver la ambigüedad.}
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Resultado & Fragmentos & Cálculos realizados & Evitados\\
+\midrule
+Elección robusta & 7 & 17 & 18\\
+Imposibilidad demostrada & 5 & 16 & 9\\
+\midrule
+Total & 12 & 33 & 27\\
+\bottomrule
+\end{tabular}
+\end{center}
+\point{Qué añade la matemática.} La primera cota indica cuánto pueden variar las energías sin invalidar una elección ya justificada. La segunda mide qué precisión podría alcanzarse en el mejor caso tras completar el panel. Si ni siquiera ese caso es suficiente, se puede parar. El proceso gaussiano de AxisForgeBO propone el siguiente cálculo. La prueba se aplica aunque el modelo se equivoque.
+
+\point{Qué se midió.} Al repetir ambos procedimientos sin compartir las energías, la CPU bajó de 375,45 a 218,36 segundos, un \textbf{41,8\,\%}. El control que consideraba todos los órdenes igualmente probables necesitó 34 consultas frente a las 33 del GP. En la prueba anterior de 32 fragmentos quedaron empatados. La evidencia más sólida corresponde a la regla de parada.
+
+\point{Qué cambia al variar la pregunta.} El análisis principal permitió que cada energía DF-MP2 se desplazase hasta $\pm0{,}05$ \units. Si aceptamos una inversión adicional frente al mejor método, la cobertura pasa de siete a once casos. En otra prueba, reemplazar un ángulo también elevó la cobertura a once. Si permitimos además que las predicciones baratas varíen en $\pm0{,}05$ \units, la cobertura estricta original baja a cuatro.
+
+\point{Qué queda por demostrar.} Los doce fragmentos se eligieron por coste. La tolerancia es una prueba de sensibilidad. Para generalizar hacen falta un banco independiente, una precisión motivada por el uso químico y revisión humana del artículo. Las pruebas nuevas incluyeron 165 cálculos DF-MP2 y una auditoría de 2.800 decisiones, sin discrepancias.
+\end{document}
