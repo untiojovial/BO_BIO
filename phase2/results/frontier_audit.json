@@ -1,0 +1,11 @@
+{
+  "panels": 32,
+  "witnesses": 32,
+  "maximal_violations_checked": 845,
+  "aggregate": [
+    154,
+    41,
+    36
+  ],
+  "minimum": 452
+}

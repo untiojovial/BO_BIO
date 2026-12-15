@@ -1,0 +1,52 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,tikz,fancyhdr}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal]{hyperref}
+\definecolor{ink}{HTML}{143449}
+\definecolor{sea}{HTML}{006D69}
+\definecolor{clay}{HTML}{A74C21}
+\definecolor{fog}{HTML}{E8F3F2}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{sea}\textbf{BO\_BIO}\quad QUÍMICA COMPUTACIONAL}
+\fancyhead[R]{\small\sffamily\color{ink}Borrador 02 \quad 15 dic 2026}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}Estudio retrospectivo \quad / \quad Precios simulados}
+\fancyfoot[R]{\sffamily\textbf{\thepage}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\newcommand{\topic}[2]{\noindent{\color{sea}\sffamily\bfseries #1}\par
+{\color{ink}\sffamily\LARGE\bfseries #2\par}\vspace{4pt}}
+\newcommand{\point}[1]{\textbf{\color{sea}#1}\enspace}
+\newcommand{\bb}[1]{\colorbox{fog}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{4pt}#1\vspace{4pt}}}}
+\makeatletter\let\readrows\@@input\makeatother
+\begin{document}
+\topic{RESUMEN \quad / \quad FASE 2}{¿Cuándo podemos dejar de medir?}
+Una molécula puede adoptar varias formas, llamadas conformaciones. Distintos programas las ordenan según la energía que predicen. Queremos saber cuál de esos programas ordena mejor las formas de esa molécula. Calcular con mucha precisión la energía de todas puede ser caro.
+
+\bb{\point{La idea.} Empezamos con información parcial. El algoritmo puede demostrar que un programa está entre los mejores para todos los órdenes compatibles con lo observado. También puede demostrar que ni comprando toda la precisión disponible podremos garantizar un ganador. En ambos casos paramos.}
+
+\point{Cómo interviene tu librería.} Usamos el proceso gaussiano de AxisForgeBO para simular qué podrían revelar las siguientes mediciones y decidir cuál pedir. Un algoritmo matemático comprueba si ya hay pruebas para parar. Así, una predicción mala puede encarecer la búsqueda, pero la decisión final sigue sujeta a la misma prueba.
+
+\point{Qué hicimos.} Estudiamos 627 moléculas para desarrollar el método y otras 32 para evaluarlo con tres predictores distintos. Calculamos 768 energías aproximadas para esta segunda muestra. Simulamos el acceso por niveles a referencias ya existentes. Dos programas independientes comprobaron las decisiones y costes de 107.850 ejecuciones sin discrepancias.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Estrategia en la muestra externa & Coste medio simulado\\
+\midrule
+Medir las ocho formas con precisión máxima & 72,000\\
+Usar el planificador y pedir solo precisión máxima & 45,478\\
+Barajar las predicciones sobre formas sin medir & 14,819\\
+\textbf{Usar AxisForgeBO y tres niveles de precisión} & \textbf{14,780}\\
+Usar una distribución simple sin predicción individual & 14,692\\
+Mínimo teórico con todas las respuestas conocidas & 14,125\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\point{Qué aprendimos.} El acceso por niveles ahorró un 67,50\,\% frente al mismo planificador limitado a la máxima precisión. La ventaja de conservar las predicciones individuales frente a barajarlas fue del 0,26\,\%. El intervalo del 95\,\% va del $-0,79$ al $1,38$\,\%. No se demostró una ventaja del modelo bayesiano.
+
+\point{El hallazgo que cambia la siguiente fase.} Tras el experimento enumeramos las 524.288 combinaciones de niveles. Incluso conociendo las respuestas, el máximo ahorro frente al control barajado era del 4,68\,\%. El objetivo inicial del 5\,\% era inalcanzable en esta muestra. Mantuvimos ese criterio.
+
+\bb{\point{Próximo paso.} Comprobar el coste total y la precisión en cálculos reales, revisar la novedad matemática y contrastar el método en una muestra independiente con un protocolo público. Hoy podemos defender los resultados del simulador. El ahorro real y la prioridad científica siguen abiertos.}
+\end{document}

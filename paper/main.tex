@@ -1,0 +1,260 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,tikz,fancyhdr}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal]{hyperref}
+\definecolor{ink}{HTML}{143449}
+\definecolor{sea}{HTML}{006D69}
+\definecolor{clay}{HTML}{A74C21}
+\definecolor{fog}{HTML}{E8F3F2}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{sea}\textbf{BO\_BIO}\quad COMPUTATIONAL CHEMISTRY}
+\fancyhead[R]{\small\sffamily\color{ink}Research draft 02 \quad 15 Dec 2026}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}Retrospective study \quad / \quad Simulated information prices}
+\fancyfoot[R]{\sffamily\textbf{\thepage}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\newcommand{\topic}[2]{\noindent{\color{sea}\sffamily\bfseries #1}\par
+{\color{ink}\sffamily\LARGE\bfseries #2\par}\vspace{4pt}}
+\newcommand{\point}[1]{\textbf{\color{sea}#1}\enspace}
+\newcommand{\bb}[1]{\colorbox{fog}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{4pt}#1\vspace{4pt}}}}
+\makeatletter\let\readrows\@@input\makeatother
+\begin{document}
+{\color{ink}\sffamily\bfseries\fontsize{25}{28}\selectfont
+When finer energies cannot settle\\a conformer ranking\par}
+{\Large\sffamily\color{sea}Exact stopping and the limits of Bayesian acquisition\par}
+\vspace{3pt}
+\point{Abstract.} A reference energy for one geometry tests many predicted rankings at once. If measurements are available in nested precision levels, two decisions matter. A method may already be optimal across all compatible orders, or even the finest admissible refinements may be unable to certify any method. We give a finite separation algorithm for this second question. Every violated comparison produces a disjunction of strict separations directed along one candidate order. A Bayesian planner samples potential reference tables and compresses the measurements needed to settle them. We evaluated nine policies on 627 development panels and 32 external panels from a different conformer benchmark. In the external replay, multilevel planning reduced simulated cost by 67.50\% against the same planner restricted to final precision. The primary GP advantage over shuffling its unmeasured predictions was only 0.26\% (paired 95\% interval $[-0.79,1.38]\%$). An exploratory enumeration of all 524,288 external level vectors subsequently bounded the achievable gain against this control at 4.68\%, below the prespecified 5\% target. The results locate the practical gain in the resolution menu and the decision rule. The incremental value of the GP predictor remains unestablished.
+
+\begin{center}
+\begin{tikzpicture}[x=0.132cm,y=.73cm]
+\foreach \y/\v/\txt/\col in {4/72/Exhaustive final precision/ink!45,3/45.478/Direct GP/ink!75,2/14.819/Shuffled GP/clay,1/14.780/Multilevel GP/sea,0/14.125/Hindsight minimum/sea!60}{
+\node[anchor=east,font=\small\sffamily] at (-1,\y){\txt};
+\fill[\col] (0,\y-.27) rectangle (\v,\y+.27);
+\node[anchor=west,font=\small\sffamily] at (\v+.5,\y){\v};}
+\end{tikzpicture}
+
+{\small Figure 1. Mean external cost per molecule under cumulative prices 1, 3 and 9.}
+\end{center}
+
+\point{Use case.} A benchmark curator has several complete low-cost rankings for the same fixed geometries. The decision is to identify \emph{one} method minimizing pairwise inversion loss on this panel under a specified reference resolution, allowing ties between methods. We do not infer which geometry is physically most stable, how the method will transfer to a new molecule, or which structure to synthesize. All reference computations already exist. Our experiment measures information access in a simulator.
+
+\newpage
+\topic{01 \quad PROBLEM}{Robust optimality and impossibility}
+Let $a,b$ be two predicted permutations in a fixed menu $\mathcal M$. Write $D(a,T)$ for the number of unordered pairs ordered differently by $a$ and the reference permutation $T$. Predictions put low energies first. Each geometry has an independent closed interval $I_i=[L_i,H_i]$. Every order of consistent scalar values is admissible, including all ways of ordering ties. Define
+\[
+ U_{ab}(I)=\max_{T\in\mathcal T(I)}[D(a,T)-D(b,T)],\qquad
+ R_a(I)=\max_{b\in\mathcal M}U_{ab}(I),\quad V(I)=\min_a R_a(I).
+\]
+Since $b=a$ is included, $R_a\ge0$. If $R_a=0$, $a$ is optimal against every rival for every permitted order. This guarantees membership in the minimizing set without identifying the entire set.
+
+\point{Acquisition.} The common reference anchor is a point at zero. Each other item's final label is a unit cell $[z_i,z_i+1]$ in integer units. A coarse observation specifies $L_i\le z_i\le H_i-1$. An unmeasured item has wide finite bounds of $\pm10^9$ units, well beyond all experimental values. For the anchor $z_0=0$ and its width is zero. Let $J(z)$ be the resulting vector of final intervals. There are three outcomes.
+\begin{enumerate}
+\item Return $a$ if $R_a(I)=0$. This proof survives all future refinements.
+\item Return impossibility if $\forall z\ \forall a\ \exists b\in\mathcal M\ \exists T\in\mathcal T(J(z))$ such that $b$ beats $a$.
+\item Otherwise acquire another measurement. Computational budget exhaustion in the impossibility search also leads to this action.
+\end{enumerate}
+In item 2 the order and rival may depend on both $z$ and $a$. A failure to certify now does not establish impossibility. At the final resolution the first two outcomes exhaust all cases.
+
+\point{Geometry of the adversary.} Orient each disagreement as rival $b$ does. The resulting order $P$ is the intersection of $b$ with the reverse of $a$. If $T$ follows $s$ of its $p$ edges, the excess is $2s-p$. Equivalently, writing $N=\binom n2$,
+\[
+ U_{ab}=N-\min_{T\in\mathcal T(I)}\big[D(\operatorname{rev}a,T)+D(b,T)\big].
+\]
+This is two-vote constrained Kemeny aggregation. A strict majority of rival-oriented disagreements gives an adversarial witness.
+
+\bb{\point{Example.} Let predictions be $(0,1,2)$ and $(0,2,1)$. Geometry 0 is the point anchor. If both other cells equal $[2,4]$, every pair of terminal children overlaps at 3. Either order remains possible. One can prove impossibility without refining either cell. The wider cell $[0,4]$ for both admits a refinement to disjoint children.}
+
+\newpage
+\topic{02 \quad THEORY}{A finite search over disagreement witnesses}
+\point{Lemma 1.} An acyclic transitively closed set of requirements $E$ on items is compatible with a box of intervals if and only if $L_u\le H_v$ for each $u\to v$ in $E$.
+
+\textit{Proof.} Necessity follows from the required ordering. Assign item $v$ the maximum lower endpoint among itself and its ancestors. Transitive closure puts this value below or at $H_v$. Values are nondecreasing along edges. Break ties in a topological ordering. \hfill$\square$
+
+\point{Computing $U$.} For each ordered pair of methods, decompose the undirected disagreement graph into components. Components admit independent scalar realizations which can be merged by value. For a component subset $A$, choose a last item $v$ having no forced successor in $A$, where $v$ must precede $j$ if $H_v<L_j$. With $F(\varnothing)=0$ the maximum number of edges following the rival is
+\[
+ F(A)=\max_{v}\left[F(A\setminus\{v\})+|A\cap\mathrm{pred}_P(v)|\right].
+\]
+The recurrence is exact by last-element decomposition and Lemma 1 applied to total orders. Summing optima gives $s_{\max}$. With bit masks the work is $O(\sum_C |C|2^{|C|})$ per pair after preprocessing. If deleting individually forbidden edges leaves a closed relation, Lemma 1 directly realizes every remaining edge.
+
+\point{Proposition 1.} For a fixed $a$, existence of an admissible final vector certifying $a$ can be decided by branching on strict separations directed forward in $a$. Every branch has depth at most $\binom n2$.
+
+\textit{Proof.} For a current set of branch constraints, place each item at its earliest permitted integer origin in $a$ order. Propagate $z_u\ge z_v+w_v+1$ for each imposed edge $v$ before $u$, where $w_v$ is its final width. This forward pass is coordinatewise minimal. Reject an upper-bound violation. If all rivals pass at this trial vector, return it.
+
+Otherwise extract the edges of $P$ followed by a violating order. Their set is transitive. Retain the $q=\lfloor p/2\rfloor+1$ longest edges by position span in $b$. This subset $E$ is still transitive because a shortcut over two retained edges is strictly longer than either. By Lemma 1, a successful refinement must satisfy the clause
+\[
+ \bigvee_{(u,v)\in E} z_u\ge z_v+w_v+1.
+\]
+If all literals fail, the $q$ edges remain jointly realizable and suffice to beat $a$. Each literal points forward in $a$ and is new because the trial satisfies all preceding constraints. Branch over literals and reject infeasible children. Completeness follows inductively and depth is bounded by the number of pairs. \hfill$\square$
+
+Running this search for all candidates proves impossibility when every search fails exhaustively. Branching can be exponential. Our implementation caps search at 256 nodes per decision. A timeout is inconclusive, and fully revealed panels use the exact dynamic program directly.
+
+\newpage
+\topic{03 \quad ACQUISITION}{Planning with hypothetical certificates}
+\point{Connection to BO.} Each query refines one latent energy coordinate shared by every method. This relates to Bayesian algorithm execution [1], active testing [2] and multi-fidelity optimization [3,4]. In our setting the true objective is the cost of certifying the decision. There is no assumption that a cheap electronic-structure method encloses the more expensive one.
+
+\point{Prior.} For a molecule, center each available predictor by its median and denote the row of predictions by $X_i$. Use the median across methods as the prior mean, and a Matérn-$5/2$ GP from AxisForgeBO [5] on $X_i/\sqrt{|\mathcal M|}$ with length scale 2, amplitude 0.6 and residual variance $0.15^2$. Work with contrasts to geometry zero. For covariance $K$ on original latent values, the contrast covariance is $C_{ij}=K_{ij}-K_{i0}-K_{0j}+K_{00}$. All units refer to kcal/mol.
+
+\point{Interval posterior.} Draw 16 points independently and uniformly in the purchased cells, including the half-micro-unit shift due to rounding. Weight each by the marginal normal density on these observed coordinates. Conditional on each point, draw the missing coordinates by the Gaussian Schur complement. Quantize to finest cells. This is self-normalized importance sampling. A low effective sample size can affect planning, but cannot change the certificate test. We repeat the external GP arm with 64 draws as a sensitivity check.
+
+\point{Plan compression.} In each fantasy start with all final cells. Visit non-anchor items in random order. For each, try the cheapest level consistent with purchases already made and keep the first level still sufficient for the fantasy's terminal decision. Allow 24 search nodes when attempting to preserve a negative decision. Retain full precision on failure. Denote the resulting target level for item $i$ by $B_i$. This greedy construction does not find a globally cheapest plan in general.
+
+\point{Acquisition.} For current level $l_i$, cumulative price $c$, proposed level $j>l_i$ and normalized particle weights, choose the largest estimated reusable fraction
+\[
+ A(i,j)=\frac{\mathbb E[\min\{c(B_i)-c(l_i),\,c(j)-c(l_i)\}]}{c(j)-c(l_i)} .
+\]
+Ties at twelve decimal places favor smaller payments, larger total pairwise disagreement degree and then smaller local index. Without credit, a purchase saves its target's fee only when it replaces a planned purchase of at most the proposed level.
+
+\bb{\point{Proposition 2.} With full credit and unrestricted intermediate levels, the next rung weakly dominates a longer jump in this score. Each particle contributes at most $\mathbf1\{B_i>l_i\}$, attained by the next rung. Thus the main policy responds to prices mostly through tie-breaking. Sensitivity to price schedules primarily reflects accounting.}
+
+\newpage
+\topic{04 \quad DESIGN}{Transport to a different prediction menu}
+\point{Development.} We joined the five energy files in the Folmsbee--Hutchison benchmark [6] by molecule and geometry. Of 708 keys, 15 lacked exactly ten distinct geometry identifiers. A further 66 failed complete-case and within-column distinctness checks. The remaining 627 panels use \texttt{ccsdt} as reference and \texttt{b97-3c}, \texttt{pbe-svp}, \texttt{b3lyp-svp} and \texttt{wb97xd} as predictions. We converted hartree to kcal/mol with a factor of 627.509469. A SHA-256 sort on identifiers fixes the local order independently of measured outcomes.
+
+\point{External replay.} We started with an identity-based scope of 34 out of 37 systems in 37CONF8 [7]. This limits representativeness. We compared geometries against the 6,270 development geometries using elemental formula and graph isomorphism with adjacency below 1.20 times the sum of covalent radii. Two matches, Gemcitabine and Rolipram, were excluded. Connectivity screening ignores stereochemistry and cannot rule out related scaffolds. The remaining 32 panels contain eight conformers each.
+
+On fixed coordinates we computed 768 single-point predictions with \texttt{tblite} 0.8.0 [8], using GFN2-xTB, GFN1-xTB and IPEA1-xTB. We assumed neutral closed shells and checked electron parity. This check alone does not validate charge or spin. These predictors are related, with IPEA1 focused on ionization and electron attachment. Method diversity and chemical interpretation are limited. We verified agreement between both source encodings of all 259 reference differences and used only the selected panels. Reference values are the reported relative DLPNO-CCSD(T)/cc-pVTZ energies.
+
+\point{Observation contract.} Subtract the hash-selected anchor, round to the nearest $10^{-6}$ kcal/mol with ties to even, then divide by $0.1$ kcal/mol and take the floor. For an index $z$, level $j=1,2,3$ returns the closed cell starting at $w\lfloor z/w\rfloor$ of width $w=2^{3-j}$. Assignment is unique. The adversary gets both endpoints. We always pay 9 for the anchor. Other cumulative prices are 1, 3 and 9 with credit for lower levels. Costs exclude feature generation and acquisition overhead.
+
+\point{Primary estimand.} Average costs over seeds within molecule $i$, giving $g_i$ for the GP and $s_i$ for the shuffle control. Estimate $1-\sum_i g_i/\sum_i s_i$ externally. Each stochastic arm has 20 seeds. Deterministic arms run once. Resample 32 molecules with replacement 10,000 times using NumPy \texttt{default\_rng(20261214)}, pairing arms. Success requires zero decision errors and a fifth percentile strictly above 5\%. All other contrasts are descriptive. Resampling assumes exchangeable molecules and may understate uncertainty within related families.
+
+\bb{\point{Disclosure.} A workspace reset led to reconstruction. Local commit \texttt{836c0b1} fixed the analysis plan, candidates and planner before the reconstructed external reference read. The candidate hash was reproduced. This is a local record without public preregistration or third-party blinding.}
+
+\newpage
+\topic{05 \quad RESULTS}{How much does the GP contribute?}
+\point{Controls.} Shuffling permutes only the unobserved values within each GP draw. This preserves particle weights and measured cells. The exchangeable planner instead draws unobserved integer origins uniformly over $[-5000,5000)$ and measured origins uniformly within cells. Both retain the predicted permutations used by the verifier. Direct planning restricts purchases to final precision.
+
+One-step minimax uses the expected reduction of $V$ per unit cost. Information uses empirical mutual information per cost between the purchased cell and the final set of robust methods, including the empty set. These are local implementations. Degree selects by disagreement weight among overlapping intervals, weighting each pair by the product of vote counts on the two sides. Rounds favors the lowest level, breaking ties by total disagreement weight. Random selects an unfinished geometry uniformly. These last three policies advance a single rung.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Policy & Dev. & External & Queries & Saving (\%) & 95\% interval (\%)\\
+\midrule
+\readrows{policies.tex}
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textbf{Table 1.} Mean costs at the primary schedule. Queries count external purchases including the anchor. Savings compare GP plans against each row externally. Percentile intervals are paired, two-sided and unadjusted for multiplicity.}
+
+\point{Primary result.} The GP cost less on 14 external panels, tied on nine and cost more on nine compared with shuffling. The lower one-sided bound was $-0.62\%$. The primary hypothesis failed. Exchangeable plans were slightly cheaper on average. Increasing GP draws to 64 yielded 14.744. Median effective sample size over GP acquisition steps was 13.05 of 16 and 52.53 of 64. These summaries leave open posterior miscalibration and poor lower tails.
+
+\point{Decision mechanism.} A robust method existed in 233 of 627 development panels and 30 of 32 external panels. Forcing completion after a negative proof increases the GP mean from 25.937 to 65.622 in development and from 14.780 to 17.792 externally. The value of proving impossibility thus depends strongly on the panel population. The direct comparison favored multilevel GP on 31 external panels, with one tie. It used more purchases on average. An exhaustive final read costs 72 externally, giving a 79.47\% accounting reduction.
+
+\bb{\point{Verification.} A Python prefix dynamic program and independent domain-splitting search checked purchases, costs and terminal proofs across 89,034 development runs, 18,176 external runs and 640 additional runs with 64 draws. There were zero mismatches. Repeated trajectories are computational checks. There are only 32 external sampling units.}
+
+\newpage
+\topic{06 \quad EXPLORATORY ANALYSIS}{A bound on attainable savings}
+For a fixed realized panel $i$, consider a terminal level vector $\ell$ on its actual nested cells. Let $S_i$ contain exactly those vectors yielding a valid positive or negative proof with unlimited search. Count items reaching at least level $r$ by $N_r(\ell)$, including the anchor. Under reusable credit and increasing prices with $c_0=0$,
+\[
+ C_i^\star(c)=\min_{\ell\in S_i}\sum_{r=1}^3(c_r-c_{r-1}) N_r(\ell).
+\]
+This hindsight minimum bounds every valid trace below in cost. The policy need not know which vector attains it. It is an instance-specific benchmark conditional on the interval model, stopping contract, mandatory anchor and fixed data.
+
+\point{Proposition 3.} Suppose for each $r$ a candidate lower bound $b_r>1$ is given. Test all vectors that put the anchor and $b_r-2$ other items at level 3 and every remaining item at $r-1$. If all such tests are insufficient, $N_r\ge b_r$ on $S_i$. A sufficient vector attaining all three bounds simultaneously minimizes cost for every increasing schedule.
+
+\textit{Proof.} Any violating vector has at most $b_r-2$ non-anchor items reaching $r$. Pad their set to this size and raise levels to obtain a tested vector. Positive proofs survive shrinking intervals. Negative proofs survive restriction of admissible final origins. Thus a sufficient violating vector implies a sufficient test. The bound 1 is automatic. Nonnegative price increments prove the cost claim. \hfill$\square$
+
+\point{Two checks.} We enumerated $32\cdot4^7=524{,}288$ level vectors after seeing the results. Each panel had a single nondominated count triple, possibly with multiple attaining vectors. The independent Python implementation checked all 32 attaining vectors and 845 maximal violations using Proposition 3. The aggregate counts $(154,41,36)$ give $154+2(41)+6(36)=452$ units, or 14.125 per panel. Restricting to direct reads separately yields 43.3125. The GP achieved its unrestricted minimum on 435 of 640 main external traces.
+
+\point{Implication for the primary test.} For every vector $h$ of nonnegative bootstrap multiplicities with positive total, any valid policy with panel means $g_i$ obeys
+\[
+ 1-\frac{\sum_i h_i g_i}{\sum_i h_i s_i}
+ \ \le\ 1-\frac{\sum_i h_i C_i^\star}{\sum_i h_i s_i}.
+\]
+The right side equals $1-452/474.20=4.68\%$ on the original sample. Its fifth percentile over the same resamples is 3.00\%. Quantiles preserve this pointwise inequality. The original 5\% threshold was unattainable against the realized control, even with foresight.
+
+\bb{This post hoc check explains why greater planner sophistication alone could not pass this test. It gives no universal bound on other panels, anchors, policies used as controls or definitions of acceptable decisions.}
+
+\newpage
+\topic{07 \quad SENSITIVITY}{Price schedules and reference origins}
+\point{Credit matters.} The primary schedule charges the difference between successive levels. Removing credit charges the full price of every new observation. This changes acquisition incentives as well as accounting. All rows below are replays.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+Prices & GP & Exch. & Shuffle & Direct & Minimax & Info. & Degree & Rounds & Random\\
+\midrule
+\readrows{sensitivity.tex}
+\bottomrule
+\end{tabular}}
+\end{center}
+{\small\textbf{Table 2.} Mean external cost. Each row uses its own pricing units.}
+
+Without credit the GP cost 17.477 against 16.070 shuffled and 15.523 exchangeable. In this case the GP also cost more than one-step minimax. These results argue for testing the price model independently before deploying a planner. Quantizing an already computed energy alone saves no electronic-structure computation.
+
+\point{Planner overhead (exploratory).} On a Xeon Platinum 8573C, warm serial CPU time for panel setup and replay across 32 panels and five seeds was 2.10 ms median and 5.30 ms at the 95th percentile for GP plans. Direct GP took 1.65 ms median. Compilation, network access and chemical calculations were excluded.
+
+\point{What does impossibility mean?} After the main replay, we repeated the final decision for each possible anchor and three terminal widths. Changing the anchor simultaneously moves the grid and changes which geometry has point precision. Lower precision exposes more ties on these aligned grids.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Source & Width & Panels & Fixed & All anchors & Depends\\
+\midrule
+\readrows{grid.tex}
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textbf{Table 3.} Exploratory terminal failures by width in kcal/mol. Fixed counts failures at the frozen anchor. All anchors counts panels failing at every anchor. Depends counts panels with both outcomes across anchors.}
+
+Both external failures at $0.1$ kcal/mol, Isradipine and RH34, occurred at six of eight anchors. At $0.05$ every external panel admitted a robust method at every anchor. In development 113 panels changed status across anchors at $0.1$. The contrast between populations may reflect different numbers of geometries, competing methods, disagreement structures and reference resolutions. The replay does not isolate a causal mechanism.
+
+\bb{\point{Design consequence.} Fix the origin rule, the representation of ties and the allowed precision before assessing a planner. Selecting the most favorable origin after reading reference values would leak information into the decision. A future study could report robustness over a prespecified set of origins and price the extra observations.}
+
+\newpage
+\topic{08 \quad DISCUSSION}{Scope of the contribution}
+\point{Related work.} BO for conformer generation [9] searches for structures. Conformer rankers such as ConfRank [10] supply candidate orderings. Adaptive energy screening [11] studies, among other questions, exclusion of candidates. Our action refines a shared reference value to select a \emph{ranking method} on a fixed panel. Active testing [2] motivates spending labels selectively. Bayesian algorithm execution [1] motivates sampling a decision under latent function uncertainty. We use a planning heuristic with a worst-case check. The one-step information control targets a richer output than the required decision and may overpay to identify every tie.
+
+\point{Candidate contribution.} The separation argument in Proposition 1 connects interval-constrained rank aggregation to the existence of a certifying terminal refinement. Proposition 3 gives a small, separately checkable lower-bound test when a least count vector exists. Neither proposition requires a calibrated GP. The evidence supports studying the decision rule and its limits. A full priority review against constrained Kemeny aggregation, robust selection, query complexity and decision region determination is outstanding.
+
+\point{Limitations and next test.} Exact search has exponential worst-case complexity. The native implementation supports at most ten geometries and sixteen methods. A small, related external menu leaves little gain available to a learned ranking of queries. Future work should predefine a broader independent cohort, blind labels externally, measure end-to-end computational costs and justify interval coverage. Unless certified enclosures are available, the claims apply only to the information service defined here. A predictive interval with marginal coverage cannot replace the deterministic contract.
+
+\point{Availability.} The accompanying repository contains the protocol, frozen candidate table, per-trajectory purchase records, two verifiers, source revisions and table generator. The analysis is retrospective and exploratory except for the locally locked test and specified sensitivity analyses.
+
+{\large\sffamily\bfseries\color{ink}Selected references and software}\par
+\begingroup\small\setlength{\parskip}{3pt}
+[1] Neiswanger, Wang \& Ermon. \href{https://proceedings.mlr.press/v139/neiswanger21a.html}{Bayesian Algorithm Execution}. ICML, 2021.\par
+[2] Kossen et al. \href{https://proceedings.mlr.press/v139/kossen21a.html}{Active Testing}. ICML, 2021.\par
+[3] Kandasamy et al. \href{https://proceedings.mlr.press/v70/kandasamy17a.html}{Multi-fidelity Bayesian Optimisation with Continuous Approximations}. ICML, 2017.\par
+[4] Takeno et al. \href{https://proceedings.mlr.press/v119/takeno20a.html}{Multi-fidelity Bayesian Optimization with Max-value Entropy Search and its Parallelization}. ICML, 2020.\par
+[5] untiojovial. \href{https://github.com/untiojovial/AXISFORGE3D/blob/80013bcb260dbbb6e6b620f115a441e8cc020015/axisforge_bo/models.py}{AxisForgeBO, Gaussian process implementation}. Revision 80013bc.\par
+[6] Folmsbee \& Hutchison. \href{https://doi.org/10.1002/qua.26381}{Assessing conformer energies using electronic structure and machine learning methods}. \href{https://github.com/ghutchis/conformer-benchmark/tree/0109c8ec7cff3c10d3617ed65392fffc81492755}{Benchmark revision 0109c8e}.\par
+[7] Sharapa, Genaev, Cavallo \& Minenkov. \href{https://doi.org/10.1002/cphc.201801063}{ChemPhysChem 20, 92--102 (2019)}. \href{https://github.com/grimme-lab/benchmark-37CONF8/tree/af5098b5b16ff01e27d9a309be815723c1f5ae71}{37CONF8 revision af5098b}.\par
+[8] \href{https://github.com/tblite/tblite}{tblite}, tight-binding library, Python interface 0.8.0.\par
+[9] Chan, Morris \& Hutchison. \href{https://doi.org/10.1186/s13321-019-0354-7}{Bayesian optimization for conformer generation}. J. Cheminform., 2019.\par
+[10] Hölzer et al. \href{https://doi.org/10.1021/acs.jcim.4c01524}{ConfRank}. J. Chem. Inf. Model., 2024.\par
+[11] \href{https://github.com/hasan1s7/adaptive-quantum-chemistry}{Erkidu, Adaptive Quantum Chemistry}. Public research repository.\par
+\endgroup
+\newpage
+\topic{S1 \quad SUPPLEMENT}{How much does seed pairing matter?}
+\point{Motivation.} Following the question raised by Pérez González in \href{https://github.com/untiojovial/coupled-harm-bo/tree/10169685bab2016803e7d9d392508284608f9f17}{\emph{Is Transfer Safe? It Depends on the Coupling}}, we examined the probability of paying more for GP planning on a single replay. This post hoc analysis conditions on the empirical seed costs. It uses a finite assignment problem, without a model of how noise is refreshed during optimization.
+
+\point{Setup.} For molecule $i$, denote the 20 GP costs by $x_{ij}$ and the 20 control costs by $y_{ik}$. Suppose we can couple the two runs arbitrarily while keeping each seed marginal uniform. The event of harm is strictly higher cost. Let $A_{jk}=\mathbf1\{x_{ij}>y_{ik}\}$. With a doubly stochastic matrix $D$ encoding 20 times the joint seed probabilities, the conditional risk is
+\[
+  p_i(D)=\frac{1}{20}\sum_{j=1}^{20}\sum_{k=1}^{20}D_{jk} A_{jk}.
+\]
+Identity pairing uses $D=I$. Independent sampling uses $D_{jk}=1/20$. Since the objective is linear, the Birkhoff--von Neumann theorem implies that both extrema are attained at permutation matrices. We solve two linear assignments per molecule and average the extrema with equal panel weights. This allows different couplings on different molecules. Restricting the entire cohort to one common permutation could narrow the range.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Control & Minimum & Matched seeds & Independent & Maximum\\
+\midrule
+Shuffled GP & 6.56 & 13.44 & 15.48 & 21.25\\
+Exchangeable & 11.41 & 16.09 & 16.80 & 20.78\\
+Direct GP & 0.00 & 0.00 & 0.00 & 0.00\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textbf{Table S1.} Empirical probability (\%) of GP cost exceeding control cost, averaged over 32 external panels at primary prices. A tie contributes zero.}
+
+\point{Interpretation.} Even after fixing the observed costs, the frequency of a more expensive GP run can change by 14.69 percentage points against the shuffle control. The zero upper bound against direct planning holds only on these empirical supports. Neither bound is a confidence interval. New seeds or panels may extend the observed range.
+
+\point{Why the primary estimate survives.} Under any such coupling the expectation of the cost difference equals the difference of the two marginal means. The ratio of summed marginal means used in the main analysis is invariant as well. A loss frequency over trajectories and a loss count over panel means answer different questions.
+
+\bb{\point{Reproduction.} Run \texttt{python -m phase2.coupling}. The calculation uses only saved costs and seed identifiers. It makes no new acquisition and has no role in the primary criterion.}
+\end{document}

@@ -1,0 +1,9 @@
+{
+  "positive": 33086,
+  "early_positive": 32787,
+  "negative": 55948,
+  "early_negative": 55462,
+  "panels": 627,
+  "runs": 89034,
+  "unique_certificates": 37605
+}
