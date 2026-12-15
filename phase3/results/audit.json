@@ -1,0 +1,7 @@
+{
+  "states": 1620000,
+  "worlds": 131072,
+  "orders_per_world": 120,
+  "matched_values": 192,
+  "max_error": 2.4158453015843406e-13
+}

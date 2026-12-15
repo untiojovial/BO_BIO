@@ -1,0 +1,51 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,tikz,fancyhdr}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal]{hyperref}
+\definecolor{ink}{HTML}{143449}
+\definecolor{sea}{HTML}{006D69}
+\definecolor{clay}{HTML}{A74C21}
+\definecolor{fog}{HTML}{E8F3F2}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{sea}\textbf{BO\_BIO}\quad TEORÍA DE DECISIÓN}
+\fancyhead[R]{\small\sffamily\color{ink}Fase 3 \quad 15 dic 2026}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}Estudio sintético \quad / \quad Precios simulados}
+\fancyfoot[R]{\sffamily\textbf{\thepage}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\newcommand{\topic}[2]{\noindent{\color{sea}\sffamily\bfseries #1}\par
+{\color{ink}\sffamily\LARGE\bfseries #2\par}\vspace{4pt}}
+\newcommand{\point}[1]{\textbf{\color{sea}#1}\enspace}
+\newcommand{\bb}[1]{\colorbox{fog}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{4pt}#1\vspace{4pt}}}}
+\makeatletter\let\readrows\@@input\makeatother
+\begin{document}
+\topic{FASE 3 \quad / \quad RESULTADOS}{Cómo decidir si merece la pena medir más}
+\point{El problema.} Tres programas ordenan distintas formas de una molécula según su energía. Para saber qué programa lo hace mejor, podemos pedir datos cada vez más precisos. Cada petición cuesta dinero o tiempo. ¿Qué dato conviene pedir primero? ¿Cuándo podemos parar?
+
+\bb{El modelo bayesiano elige qué preguntar. La prueba matemática decide si podemos parar. Si las predicciones se equivocan, aún podemos exigir una prueba válida antes de aceptar la respuesta. El coste puede aumentar.}
+
+\point{Una regla nueva en el proyecto.} Imagina que hay que separar A de B y B de C. Quizá cada separación sea posible por su cuenta y ambas juntas necesiten más espacio del disponible. El nuevo algoritmo detecta esas cadenas y prueba qué restricciones se pueden descartar sin perder la garantía. Dos verificadores independientes comprobaron los casos pequeños.
+
+\point{El experimento.} Construimos 32 paneles sintéticos. Para cada uno conocemos las 4.096 respuestas posibles y podemos calcular el precio de la mejor estrategia para cada modelo. Una segunda implementación verificó 1.620.000 estados. Las cifras siguientes incluyen una tarifa fija de dos unidades por consulta.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Estrategia & Modelo acertado & Datos uniformes & Peor exceso\\
+\midrule
+Plan bayesiano a dos pasos & 29,729 & 34,381 & 3,679\\
+Óptimo para el modelo gaussiano & 29,567 & 34,616 & 3,914\\
+Mezcla de políticas & 30,111 & 31,246 & 0,544\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+{\small Las dos primeras columnas muestran el coste medio. La última mide cuánto se paga de más respecto a la mejor política para cada distribución, tomando el peor de los tres escenarios estudiados.}
+
+\point{Qué cambia.} Si acertamos con el modelo, mirar dos pasos adelante cuesta solo un 0,55\,\% más que el óptimo. Si dudamos del modelo, la mezcla reduce el peor exceso medio de 3,679 a 0,544 unidades. Se diseñó después de observar los resultados y requiere más cálculo.
+
+\point{Dónde falla.} Con desacuerdos locales se resolvieron los 270 casos, incluso con 96 objetos. Hubo 18 casos densos sin resolver entre 405 pruebas totales. En algunos paneles la estrategia más barata cambia al variar las tarifas.
+
+\bb{\point{Qué falta.} Este estudio explica un efecto en simulación. No demuestra ahorro químico real ni cambia el resultado de la fase 2. La fase 4 debe medir el tiempo completo de cálculo, comprobar los intervalos y comparar con estrategias simples. La revisión bibliográfica de prioridad sigue abierta.}
+\end{document}

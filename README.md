@@ -1,4 +1,12 @@
-# BO_BIO · Fase 2
+# BO_BIO · Selección certificada de rankings
+
+## Fase 3 · Métodos y sensibilidad al modelo
+
+[Informe y reproducción](phase3/README.md) · [Resumen en español](phase3/paper/resumen.pdf) · [Suplemento científico](phase3/paper/main.pdf) · [Antecedentes](phase3/prior_art.csv)
+
+Esta fase añade un buscador por caminos, un verificador SMT y un estudio sintético de adquisición bayesiana. Para ejecutar las dos fases instala las dependencias con `python -m pip install -r phase3/requirements.txt`.
+
+## Fase 2 · Experimento molecular
 
 **¿Cuánta información necesitamos para decidir qué método ordena mejor las conformaciones de una molécula?** Este trabajo combina el proceso gaussiano de [AxisForgeBO](https://github.com/untiojovial/AXISFORGE3D/blob/80013bcb260dbbb6e6b620f115a441e8cc020015/axisforge_bo/models.py) con una prueba combinatoria de optimalidad o imposibilidad.
 
@@ -32,7 +40,7 @@ python -m pip install -r requirements.txt
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python -m phase2.freeze
 (cd phase2/results && sha256sum -c SHA256SUMS)
-python -m unittest -v
+python -m unittest discover -s phase2 -t . -v
 python -m phase2.check_frontier
 ```
 

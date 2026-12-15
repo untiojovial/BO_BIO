@@ -1,0 +1,222 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,tikz,fancyhdr}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal]{hyperref}
+\definecolor{ink}{HTML}{143449}
+\definecolor{sea}{HTML}{006D69}
+\definecolor{clay}{HTML}{A74C21}
+\definecolor{fog}{HTML}{E8F3F2}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{sea}\textbf{BO\_BIO}\quad DECISION THEORY}
+\fancyhead[R]{\small\sffamily\color{ink}Methods study 03 \quad 15 Dec 2026}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}Synthetic study \quad / \quad Simulated information prices}
+\fancyfoot[R]{\sffamily\textbf{\thepage}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\newcommand{\topic}[2]{\noindent{\color{sea}\sffamily\bfseries #1}\par
+{\color{ink}\sffamily\LARGE\bfseries #2\par}\vspace{4pt}}
+\newcommand{\point}[1]{\textbf{\color{sea}#1}\enspace}
+\newcommand{\bb}[1]{\colorbox{fog}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{4pt}#1\vspace{4pt}}}}
+\makeatletter\let\readrows\@@input\makeatother
+\begin{document}
+{\color{ink}\sffamily\bfseries\fontsize{24}{27}\selectfont
+Certifying a ranking under finite precision\\[2pt]
+and uncertain acquisition models\par}
+{\large\sffamily\color{sea}Path obstructions, Bayesian planning and worst-case regret\par}
+
+\point{Abstract.} A benchmark curator must choose among rankings of the same objects while paying to refine uncertain reference scores. A valid answer is a ranking that minimizes Kendall loss for every compatible order, or a proof that no allowed refinement can ever certify such a ranking. We characterize certifiability by selecting favorable pairwise separations subject to path inequalities. A search over violated paths solves all 270 locally structured instances up to 96 objects. Dense comparisons remain difficult. Independent integer reasoning agrees on 180 small panels after one budget extension.
+
+We then enumerate 4,096 hidden score vectors on each of 32 five-object panels. With an overhead of two units per query, a two-step policy using a correctly specified Gaussian-process prior costs 29.729 units against a Bayes optimum of 29.567. Under a uniform data law its cost rises to 34.381 against 30.702. An exploratory randomized policy bounds the largest mean excess cost across three laws at 0.545 units, within 0.003 of a numerical lower bound. These results concern a finite simulator. They quantify the sensitivity of acquisition to the model while keeping stopping decisions verifiable.
+
+\begin{center}
+\begin{tikzpicture}[x=2.22cm,y=.77cm]
+\foreach \y/\v/\labeltext/\col in {3/3.914/GP optimal/ink!70,2/3.679/GP two steps/ink,1/1.969/Symmetric two steps/clay,0/0.544/Minimax mixture/sea}{
+\node[anchor=east,font=\sffamily\small] at (-0.06,\y){\labeltext};
+\fill[\col] (0,\y-.25) rectangle (\v,\y+.25);
+\node[anchor=west,font=\sffamily\small] at (\v+.02,\y){\v};}
+\end{tikzpicture}
+
+{\small Figure 1. Maximum over three laws of mean excess cost above the law-specific optimum. Query overhead is two units. Each bar uses the same 32 panels.}
+\end{center}
+
+\bb{\point{Scope.} The preceding molecular study found an unattainable 5\% target under its realized control. Here we ask when information about a reference can help. We change the panel size, support, prior, planner and price schedule in a separate synthetic study. The original result stands. No molecular labels were used for tuning or validation here.}
+
+\point{Reproducibility.} The local plan is commit \texttt{f052f1d}. The additional screening heuristic, extension of one SMT budget and minimax game are post hoc. The accompanying source, raw records, independent checks and bibliographic evidence are in \texttt{phase3/}.
+
+\newpage
+\topic{01 \quad DECISION}{A problem with overlapping valid answers}
+Let $a$ range over a finite menu of permutations of $n$ objects. For a reference order $T$, let $D(a,T)$ count pairwise inversions. The current information consists of independent closed intervals $I_i=[L_i,H_i]$ with integer endpoints. Every ordering of tied scores is allowed. A terminal origin vector $z$ selects intervals $J_i=[z_i,z_i+w_i]\subseteq I_i$ with integer origins. The point anchor has width zero and all other widths are one. Write $\mathcal T(I)$ for all realizable orders. Define
+\[
+ W(I)=\bigcap_{T\in\mathcal T(I)}\arg\min_a D(a,T).
+\]
+A nonempty set permits immediate selection of any member. If every admissible $z$ has $W(J(z))=\varnothing$, we can certify impossibility. In the remaining case we need more information. Exhaustion of a computational budget is always recorded separately.
+
+\point{Decision regions.} For a terminal world $z$ define $A(z)=W(J(z))$ if nonempty and $A(z)=\{\bot\}$ otherwise. A partial state $s$ restricts worlds to $Z_s$. Because the leaves cover each observed interval and coordinates can be chosen independently,
+\[
+  \mathcal T(I_s)=\bigcup_{z\in Z_s}\mathcal T(J(z)),\qquad
+  \text{safe answers at }s=\bigcap_{z\in Z_s} A(z).
+\]
+Indeed every compatible score vector can be placed coordinatewise into terminal cells, preserving tie orders. A common method therefore works on the entire box. The symbol $\bot$ survives precisely when every terminal set is empty. This is an instance of decision region determination [1]. Disjoint class labels would discard the option of stopping when different worlds share one optimal method but differ on other ties.
+
+\point{Pairwise reduction.} Orient the $p$ disagreements between $a$ and $b$ as $a$ does, giving $P_{ab}$. If $T$ follows $k$ of these edges then $D(a,T)-D(b,T)=p-2k$. The inner adversary is also a constrained two-vote Kemeny problem [2], since $D(a,T)=\binom{n}{2}-D(\operatorname{rev}a,T)$.
+
+\point{Lemma.} For a fixed box, force only the edges $(u,v)\in P_{ab}$ satisfying $H_u<L_v$. Minimize $k$ over all permutations respecting just these edges. This gives the same minimum as using realizable orders.
+
+\textit{Proof.} Take a minimizing permutation and retain its rival-oriented disagreements. They form a transitive relation, as the intersection of three total orders. Every retained $v\to u$ has $L_v\le H_u$. Place each vertex at the largest lower endpoint among itself and all predecessors. Transitivity keeps it in its interval. Break equalities topologically. All retained edges are realized, so $k$ cannot increase. The reverse inequality follows by inclusion. \hfill$\square$
+
+\newpage
+\topic{02 \quad THEORY}{Path obstructions to a certifying refinement}
+Fix $a$. Let $E$ contain every disagreement directed as $a$ for which strict separation is individually possible, namely $L_u+w_u<H_v-w_v$ for edge $u\to v$. Let $F\subseteq E$. For each rival, let $m_b(F)$ minimize the number of agreements with $a$ on $P_{ab}$ over orders extending $F\cap P_{ab}$. All these edge sets are acyclic.
+
+\point{Proposition 1.} Some terminal refinement certifies $a$ if and only if there exists $F\subseteq E$ satisfying both
+\begin{align*}
+ 2m_b(F)&\ge |P_{ab}| \quad\text{for every rival }b,\\
+ L_{v_0}+\sum_{j=0}^k w_{v_j}+k &\le H_{v_k}
+ \quad\text{for every path }v_0\to\cdots\to v_k\text{ in } F .
+\end{align*}
+
+\textit{Proof.} From a certifying refinement take every strictly separated favorable disagreement. The lemma gives the first condition. Sum the integer constraints $z_v\ge z_u+w_u+1$ along a path and use the bounds at its endpoints for the second.
+
+Conversely, process vertices in $a$ order and assign
+\[
+ z_v=\max\left(\{L_v\}\cup\{z_u+w_u+1:(u,v)\in F\}\right).
+\]
+Expanding the recursion over paths shows $z_v+w_v\le H_v$. Every realizable order respects the selected edges, so each rival satisfies the first condition on this refinement. \hfill$\square$
+
+\point{Algorithm.} Start with $E$. If any rival fails its test even with all remaining edges required, prune by monotonicity of $m_b$. Otherwise run the forward pass. A failing upper bound returns a violating path by predecessor pointers. Branch by removing each edge on that path in turn. Every feasible subset belongs to at least one branch. Memoize visited edge sets. The depth is at most $|E|$, with up to $2^{|E|}$ distinct sets. A path of one edge cannot violate its bound after individual filtering. Thus when the favorable graph has no directed two-edge path, one optimistic test suffices.
+
+\point{Computing the minima.} Split each discordance graph into undirected components. For each remaining vertex set $S$, remove a vertex $v$ with no required predecessor in $S$. The cost of putting it first is the number of its outgoing $P_{ab}$ edges into $S$, plus the optimal cost on $S\setminus\{v\}$. Components are independent by the lemma. With bit masks the recurrence visits at most $2^{|C|}$ subsets per component $C$, trying at most $|C|$ vertices per subset.
+
+\bb{\point{A minimal obstruction.} A candidate must preserve $1\prec2$ against one rival and $2\prec3$ against another, each differing by just that swap. All three items lie in $[0,4]$. Each separation can be achieved alone. The path needs span $3+2=5$, so the joint refinement fails. Increasing the upper endpoint to 5 permits origins $0,2,4$.}
+
+\newpage
+\topic{03 \quad VERIFICATION}{Which structures scale?}
+\point{Design.} We generated three rankings per case, using adjacent swaps, permutations within blocks of four, or global shuffles. There are nine mixtures of interval locations and widths per family and size. All cases are synthetic. The path solver has a cap of 128 distinct search nodes and 20,000 subset states per decision. Limits do not change logical outcomes. Unresolved cases receive a separate resource flag.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Median CPU time (ms)} & \multicolumn{3}{c}{Dense family}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+$n$ & Swaps & Blocks & Dense & Base & Combined & Peak MiB\\
+\midrule
+\readrows{scale_rows.tex}
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textbf{Table 1.} Nine cases per cell. Base and combined count solved cases out of nine. Both local families solved all nine at every size. Times include unsuccessful attempts and Python allocation tracing. Peak is the largest traced allocation peak in each dense group. Timing and memory refer to the base solver, excluding SMT, screening and process overhead.}
+
+\point{Results.} The path search solved 352 of 405 cases, including every case through ten objects. Of 53 unresolved dense panels, 45 hit the subset limit and eight the node limit. Post hoc we tried direct proofs from forced majorities, feasible refinements by clipped rank placement and greedily constructed adversarial orders. The screen produced 256 verifiable decisions, 221 overlapping the search with no disagreements and 35 additional. The combined result is 387 of 405. Eighteen remain open. Nine cases per cell do not establish an asymptotic scaling law.
+
+\point{Independent check.} The previous C++ solver agreed on all 216 cases up to ten objects. A separate Z3 program encodes integer ranks and individual Kendall losses. For each violating total order $T$ it adds the cut $\bigvee_{u\prec_T v}(z_u>z_v+w_v)$ excluding exactly the refinements still admitting $T$. It agreed on 179 of 180 preselected panels at the original budget. One dense eight-object case exhausted 100 cuts and agreed after 180 cuts at an extended cap of 1,000. The smaller cases include 243 individual candidate checks. No claim of independent SMT verification extends to large panels.
+
+\newpage
+\topic{04 \quad ACQUISITION}{A hierarchy of information bounds}
+\point{Finite experiment.} We generated 32 panels of five items and three predictors. Each row has a shared $N(0,0.45^2)$ term plus independent $N(0,0.35^2)$ noise per predictor. Subtract each column median. Each of four non-anchor origins takes values $-4,\ldots,3$. The initial interval at level zero is $[-4,4]$. Successive levels split cells in half, to widths 4, 2 and 1. The origin determines the unique child. Closed intervals govern decisions. All $8^4$ worlds have positive probability.
+
+We used the fixed \href{https://github.com/untiojovial/AXISFORGE3D/blob/80013bcb260dbbb6e6b620f115a441e8cc020015/axisforge_bo/models.py}{AxisForgeBO} Matérn-$5/2$ kernel with amplitude 0.6, length 2 and inputs $X/\sqrt{3}$. Add residual variance $0.15^2$. With $B$ subtracting the anchor from each non-anchor row and $m$ the vector of row medians, the GP law is the normalized density
+\[
+ p(z)\propto\exp\left(-\tfrac12 d^\top(BKB^\top)^{-1}d\right),\quad
+ d=0.4(z+\tfrac12)-Bm .
+\]
+This defines a discrete prior at cell centers. It does not integrate Gaussian mass over each cell. The symmetric law averages the joint prior over all 24 permutations of the four non-anchor coordinates before observing data. The third law is uniform.
+
+\point{Actions.} A query $a$ at state $s$ raises one item from level $l$ to any $j>l$, paying $c(s,a)=c_j-c_l+f$, with $(c_0,c_1,c_2,c_3)=(0,1,3,9)$ and $f\in\{0,2\}$. The anchor always costs $9+f$. Write $s_a(z)$ for the successor. Bayesian algorithm execution and active testing [3,4] motivate spending queries on the decision. The nested menu differs from usual fidelity models [5,6].
+
+\point{Proposition 2.} Let $F(s,z)$ be the minimum remaining payment if the planner knows $z$ but still needs a valid proof. Define $L_0(s)=\mathbb E[F(s,Z)\mid s]$ and $L_{h+1}=T L_h$, where
+\[
+ (TV)(s)=\min_a\{c(s,a)+\mathbb E[V(s_a(Z))\mid s]\}.
+\]
+All functions vanish at valid stops. If $V^*$ is optimal expected cost, then $L_0\le L_1\le L_2\le\cdots\le V^*$, with equality to $V^*$ once $h$ reaches the maximum remaining number of level increments.
+
+\textit{Proof.} A clairvoyant may imitate any first action. Taking conditional means and then minimizing gives $L_0\le T L_0$ by iterated expectation. Monotonicity of $T$ and $TV^*=V^*$ give the bounds. Every action consumes at least one increment, so backward induction erases the terminal estimate in finite depth. \hfill$\square$
+
+We repeatedly minimize against $L_0$ or $L_1$ for one- or two-step planning, respectively. Their achieved costs can exceed the bounds. Information relaxation is an established technique [7].
+
+\newpage
+\topic{05 \quad EXPERIMENT}{When two steps help}
+\point{Evaluation.} Compute each decision from its observed state. Then replay the fixed policy in every world under each of the three data laws. Give panels equal weight. The symmetric and uniform controls use the same stopping test, cost and horizons. Degree prioritizes overlapping disagreement weight. Rounds prioritizes the least advanced items. Both advance one level. No frequencies are inferred from Monte Carlo samples.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{No fixed fee}&\multicolumn{3}{c}{Fee of two}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Planning model & GP & Sym. & Unif. & GP & Sym. & Unif.\\
+\midrule
+\readrows{policy_rows.tex}
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textbf{Table 2.} Mean expected payment including the anchor. Column headings identify the generating law. Optimal means optimal under the row's own law. The last row is an exploratory analysis developed after seeing model sensitivity.}
+
+\point{Conditional benefit.} Under the GP law and fee two, two steps reduce mean payment by 5.73\% relative to symmetric two-step plans. They cost less on 30 panels and tie within $10^{-8}$ on two. Without overhead this advantage is 1.95\%. Two steps improve on one on 26 panels with the fee, tie on four and cost more on two. The monotone bound in Proposition 2 does not guarantee monotone performance of the resulting policies.
+
+\point{Accuracy and calibration.} At fee two and under the GP law the sequence of mean bounds $L_0,L_1,L_2,V^*$ including the anchor is $27.702,28.282,28.889,29.567$. Two-step plans cost 29.729. Mean joint negative log probabilities under the GP law are 3.788, 5.629 and 8.318 nats for the GP, symmetric and uniform forecasts. Their mean effective support sizes $1/\sum_z p(z)^2$ are 26.3, 232.1 and 4,096. Correct specification is by construction. The scores cannot validate a physical energy model.
+
+\bb{\point{Independent numerical audit.} For each of 131,072 panel--world pairs, enumerate all 120 orders, test scalar feasibility and intersect optimal answers. Tensor reductions reproduced all 1,620,000 stop flags. A second Bellman calculation summed probability-weighted values over children. Across 192 matched values and the game bound checks, the maximum absolute discrepancy was below $3\times10^{-13}$. Both audits share features and prior weights.}
+
+\newpage
+\topic{06 \quad EXPLORATORY GAME}{Protecting against a wrong model}
+A GP-optimal policy incurs mean excess cost 3.914 under the uniform law at fee two. To quantify the cost of protection, let $C_j(\pi)$ be the mean cost of a panel-aware strategy under law $j$ and $v_j=\min_\pi C_j(\pi)$. The strategy observes the panel, never the law. It may randomize before querying. The adversary selects one law across panels. We seek
+\[
+ R^*=\min_\pi\max_j [C_j(\pi)-v_j].
+\]
+This relates to minimax Bayesian decision making [8]. We use mean regret over these panels. We give no guarantee under a different family of distributions.
+
+\point{Proposition 3.} For any distribution $q$ over laws and any distribution $x$ over candidate policies,
+\[
+ \frac1{32}\sum_i V_i^*\!\left(\sum_jq_jp_{ij}\right)-q^\top v
+ \ \le\ R^*\ \le\
+ \max_j\left(\sum_k x_k C_j(\pi_k)-v_j\right),
+\]
+where $p_{ij}$ is the full world distribution in panel $i$ under law $j$, and $V_i^*$ includes the anchor.
+
+\textit{Proof.} The largest component of any regret vector is at least its $q$-weighted average. Minimizing the latter is a separate Bayesian decision problem on each observed panel under its mixture prior. The mixture is updated by conditioning on purchased cells. The upper bound follows from feasibility of the randomized policy. \hfill$\square$
+
+\point{Computation.} Initialize a matrix game with three matched optimal policies. Solve its restricted minimax linear program for $x$ and dual law weights $q$. Compute a new best response by exact Bellman recursion under the mixture, then replay under each law. Append it if necessary until the displayed bounds differ by at most 0.005 units. The mixture over strategies randomizes once at the start. Re-randomizing after every observation would define another policy.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Fee & Iterations & Lower & Upper & Gap & Support size\\
+\midrule
+0 & 8 & 0.128356 & 0.131224 & 0.002868 & 3\\
+2 & 9 & 0.542005 & 0.544100 & 0.002094 & 3\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textbf{Table 3.} Numerical bounds in simulated payment units. Floating-point calculations are subject to rounding. Full policy weights and best responses are stored in \texttt{game.json} and \texttt{responses.csv}.}
+
+\point{Trade-off.} At fee two, hedging increases GP-law cost from the matched 29.567 to 30.111 while reducing the uniform-law cost of the GP-optimal policy from 34.616 to 31.246. The two-step GP's worst mean regret is 3.679. The mixed policy attains 0.544. This comparison includes deeper planning and a different objective. It cannot isolate the effect of randomization. The guarantee averages over panels. The largest individual panel excess for the mixture was 2.420 units at fee two, on panel 23.
+
+\newpage
+\topic{07 \quad LIMITS}{When one cheapest certificate does not exist}
+\point{Counterexample.} The earlier molecular sample happened to admit a single least count vector on every panel. Consider the following three candidate rankings and one terminal configuration in synthetic panel 2, with item zero the anchor.
+\[
+ (4,3,0,1,2),\quad (0,4,3,2,1),\quad (0,4,1,3,2),
+ \qquad z=(0,-4,-4,-4,0).
+\]
+Let $N_r$ count items reaching level $r$. After enumerating all 256 level vectors, the nondominated triples $(N_1,N_2,N_3)$ are $(4,2,2)$ and $(4,3,1)$. Both witness impossibility. The corresponding levels include $(3,0,1,1,3)$ and $(3,2,0,2,1)$. The path solver recomputed the frontier independently and Z3 checked the two witnesses.
+
+With full credit and no overhead, subtracting the second price from the first gives $(c_3-c_2)-(c_2-c_1)$. Thus $(1,3,9)$ favors the second and $(1,4,5)$ favors the first. Across 131,072 panel--world pairs, 14,468 have multiple nondominated triples. This is an unweighted enumeration over a designed support. It estimates no chemical prevalence.
+
+\point{Remaining limitations.} Large components and long conflict paths can be expensive. Neither solver guarantees efficient worst-case behavior. The finite planning benchmark grows as $15^{n-1}$ information states with this menu. Its four uncertain coordinates make complete enumeration possible. The synthetic score grid is coarser than the preceding chemical grid. The posterior law, support and fixed overhead are controlled design factors. The next test should measure real costs and justify interval coverage independently.
+
+\point{Priority.} The candidate contribution is the path characterization for refining Kendall certificates and its evaluation with the same stopping rule across planning models. The decision-region formulation, information relaxation, linear programming and minimax arguments have existing precedents. A full comparison with constrained Kemeny and necessary-winner results remains open. The evidence register \texttt{prior\_art.csv} distinguishes abstracts, software descriptions and unverified leads.
+
+{\sffamily\bfseries\color{ink}Selected sources and pointers}\par
+\begingroup\small\setlength{\parskip}{2pt}
+[1] Javdani et al. \href{https://github.com/personalrobotics/hyperedge_cutting}{Near Optimal Bayesian Active Learning for Decision Making}. AISTATS, 2014.\par
+[2] Conitzer et al. \href{https://github.com/sschnug/kemeny_ranking}{Improved bounds for computing Kemeny rankings}. AAAI, 2006. Secondary citation.\par
+[3] Neiswanger et al. \href{https://proceedings.mlr.press/v139/neiswanger21a.html}{Bayesian Algorithm Execution}. ICML, 2021.\par
+[4] Kossen et al. \href{https://proceedings.mlr.press/v139/kossen21a.html}{Active Testing}. ICML, 2021.\par
+[5] Kandasamy et al. \href{https://proceedings.mlr.press/v70/kandasamy17a.html}{Multi-fidelity Bayesian Optimisation with Continuous Approximations}. ICML, 2017.\par
+[6] Takeno et al. \href{https://proceedings.mlr.press/v119/takeno20a.html}{Multi-fidelity Bayesian Optimization with Max-value Entropy Search}. ICML, 2020.\par
+[7] Chen et al. \href{https://github.com/nanchen1624/DDP}{Information Relaxation and a Duality-Driven Algorithm for Stochastic Dynamic Programs}. Author repository and abstract.\par
+[8] \href{https://github.com/minimaxBRL/minimax-bayes-rl}{Minimax-Bayes Reinforcement Learning}. Software repository.\par
+\endgroup
+\end{document}
