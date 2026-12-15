@@ -1,0 +1,8 @@
+{
+  "primary": 100,
+  "staged": 20,
+  "max_primary_error_Eh": 0.0,
+  "max_staged_error_Eh": 5.684341886080802e-14,
+  "unanimous": 4,
+  "minimum_queries": 39
+}

@@ -1,0 +1,33 @@
+{
+  "primary": 100,
+  "staged": 20,
+  "max_primary_error_Eh": 0.0,
+  "max_staged_error_Eh": 5.684341886080802e-14,
+  "unanimous": 4,
+  "minimum_queries": 39,
+  "repeat": {
+    "primary": 100,
+    "staged": 0,
+    "max_primary_error_Eh": 0.0,
+    "max_staged_error_Eh": null,
+    "unanimous": 4,
+    "minimum_queries": 39
+  },
+  "stage_totals": {
+    "queries": 39,
+    "possible": 78,
+    "skipped": 16,
+    "cpu": 137.949832125,
+    "wall": 141.219507279,
+    "rhf": 107.298967827,
+    "transform": 20.386990925,
+    "coarse": 4.768113542,
+    "initial_width_sum": 103.71992533042591,
+    "timed_refine": 0.034614498,
+    "audit_cpu": 0.012719252
+  },
+  "zero_game": 16,
+  "identical_paths": 15,
+  "worst_lp_gap": 1.7780915628762273e-16,
+  "direct_calls": 526
+}

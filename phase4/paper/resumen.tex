@@ -1,0 +1,51 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,tikz,fancyhdr}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal]{hyperref}
+\definecolor{ink}{HTML}{143449}
+\definecolor{sea}{HTML}{006D69}
+\definecolor{clay}{HTML}{A74C21}
+\definecolor{fog}{HTML}{E8F3F2}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{sea}\textbf{BO\_BIO}\quad QUÍMICA COMPUTACIONAL}
+\fancyhead[R]{\small\sffamily\color{ink}Fase 4 \quad 15 dic 2026}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}Estudio exploratorio \quad / \quad Tiempos de CPU medidos}
+\fancyfoot[R]{\sffamily\textbf{\thepage}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\newcommand{\topic}[2]{\noindent{\color{sea}\sffamily\bfseries #1}\par
+{\color{ink}\sffamily\LARGE\bfseries #2\par}\vspace{4pt}}
+\newcommand{\point}[1]{\textbf{\color{sea}#1}\enspace}
+\newcommand{\bb}[1]{\colorbox{fog}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{4pt}#1\vspace{4pt}}}}
+\makeatletter\let\readrows\@@input\makeatother
+\begin{document}
+\topic{FASE 4 \quad / \quad RESULTADOS}{¿Cuántos cálculos cuánticos podemos evitar?}
+Comparamos tres programas que ordenan cinco formas de cada molécula según su energía. Queríamos elegir uno de los que mejor reproducen el orden de referencia. El estudio abarca 20 moléculas pequeñas, con 100 geometrías en total.
+
+\bb{\point{Resultado principal.} Bastaron 39 de los 100 cálculos cuánticos. La estrategia minimax ahorró un 63,6\,\% de CPU en la primera ejecución y un 54,2\,\% al invertir el orden de ejecución. El ahorro sobre los tiempos medios de ambas pasadas fue del 59,2\,\%.}
+
+\point{Cómo funciona.} El proceso gaussiano de AxisForgeBO ayuda a decidir qué geometría evaluar. Tras cada cálculo, un verificador considera todas las formas de ordenar las geometrías pendientes. Si hay un método ganador en todas ellas, se puede parar. En cuatro moléculas los tres predictores coincidían desde el principio. En las otras dieciséis, el ahorro sobre los tiempos medios fue del 50,6\,\%.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Estrategia & Cálculos & CPU inicial & CPU repetición\\
+\midrule
+Evaluación completa & 100 & 270,62 s & 240,70 s\\
+Priorizar desacuerdos & 44 & 112,60 s & 113,16 s\\
+Suponer órdenes equiprobables & 41 & 113,51 s & 103,59 s\\
+Proceso gaussiano (GP) & 39 & 95,23 s & 96,97 s\\
+Minimax & 39 & 98,52 s & 110,23 s\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\point{Qué aporta el modelo.} En estos casos el GP sencillo fue más rápido que minimax. Ambos alcanzaron el mínimo de 39 consultas que demostramos para los órdenes observados. Con otras elecciones aleatorias, minimax podría haber necesitado 41. La principal ventaja práctica viene de dejar de medir en cuanto la decisión está justificada.
+
+\point{Qué no compensó.} También calculamos intervalos reales antes de completar la energía. Evitamos 16 términos finales de MP2. Medirlos después llevó en total apenas 0,013 segundos de CPU. El grueso del coste ya se había pagado.
+
+\point{Qué significa la garantía.} Las decisiones concuerdan con la referencia numérica DF-MP2 sobre estas geometrías. Si permitimos que cada energía varíe hasta 0,05 kcal/mol en ambas direcciones, en tres de las veinte moléculas ya no puede garantizarse un ganador común.
+
+\bb{\point{Recomendación.} En la fase 5, comparar el GP sencillo, minimax y los controles en familias químicas independientes. Fijar la precisión y medir los costes antes de extraer conclusiones generales. Este estudio no acredita una ventaja universal de la estrategia minimax.}
+\end{document}

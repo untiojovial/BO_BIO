@@ -1,0 +1,193 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,tikz,fancyhdr}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal]{hyperref}
+\definecolor{ink}{HTML}{143449}
+\definecolor{sea}{HTML}{006D69}
+\definecolor{clay}{HTML}{A74C21}
+\definecolor{fog}{HTML}{E8F3F2}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{sea}\textbf{BO\_BIO}\quad COMPUTATIONAL CHEMISTRY}
+\fancyhead[R]{\small\sffamily\color{ink}Timing study 04 \quad 15 Dec 2026}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}Exploratory benchmark \quad / \quad Measured single-point calculations}
+\fancyfoot[R]{\sffamily\textbf{\thepage}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\newcommand{\topic}[2]{\noindent{\color{sea}\sffamily\bfseries #1}\par
+{\color{ink}\sffamily\LARGE\bfseries #2\par}\vspace{4pt}}
+\newcommand{\point}[1]{\textbf{\color{sea}#1}\enspace}
+\newcommand{\bb}[1]{\colorbox{fog}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{4pt}#1\vspace{4pt}}}}
+\makeatletter\let\readrows\@@input\makeatother
+\begin{document}
+{\color{ink}\sffamily\bfseries\fontsize{24}{27}\selectfont
+How many quantum calculations does\\a conformer ranking need?\par}
+{\large\sffamily\color{sea}Exact stopping under rank feedback and measured DF-MP2 costs\par}
+
+\point{Abstract.} A curator wants a predictor minimizing Kendall inversions against a specified quantum reference on a fixed torsional scan. We study paying for selected reference geometries while requiring the decision to survive every completion of the unobserved order. On 20 small neutral molecules with five geometries each, a minimax-regret policy purchased 39 of 100 density-fitted second-order Møller--Plesset (DF-MP2) evaluations. Its measured end-to-end process time fell from 270.62 to 98.52 CPU seconds relative to exhaustive evaluation, a saving of 63.60\% (paired bootstrap interval 50.52--74.71\%). A single Gaussian-process policy matched the count. A uniform-prior policy required 41 evaluations, with the difference confined to one molecule. Independent enumeration showed that 39 was the smallest possible count on these realized orders. A separate implementation deferred 16 final pair contractions but saved little potential computation at that stage. Avoiding entire reference evaluations accounted for the practical opportunity.
+
+\begin{center}
+\begin{tikzpicture}[x=.092cm,y=.76cm]
+\foreach \y/\v/\labeltext/\col in {4/100/Exhaustive/ink!45,3/44/Disagreement degree/ink!65,2/41/Uniform prior/ink!85,1/39/GP/sea,0/39/Minimax/sea}{
+\node[anchor=east,font=\sffamily\small] at (-1,\y){\labeltext};
+\fill[\col] (0,\y-.24) rectangle (\v,\y+.24);
+\node[anchor=west,font=\sffamily\small] at (\v+1,\y){\v};}
+\draw[clay,thick,dashed] (39,-.49) -- (39,4.5);
+\end{tikzpicture}
+
+{\small Figure 1. Reference purchases over all 20 panels in the primary run. The dashed line marks the independently computed minimum for the observed orders.}
+\end{center}
+
+\bb{\point{Scope.} The target is agreement with one numerical method on five fixed geometries. The certificate concerns that finite decision. It gives no thermochemical error bound, population estimate or guarantee that the chosen predictor transfers to another molecule.}
+
+\point{Relation to earlier experiments.} Earlier BO\_BIO studies used simulated fees for nested observations. Here the primary action executes a complete calculation. Predictions guide acquisition while an exhaustive check of compatible permutations governs stopping. We also examine a separate, physically computed partial-information service. All test geometries were generated for this study.
+
+\newpage
+\topic{01 \quad EXPERIMENT}{A reproducible chemical workload}
+\point{Panels.} Our convenience sample comprises 20 acyclic neutral structures with C, H, N, O or F, four or five heavy atoms and no radical electrons in the input topology. We checked formal charge and electron parity, and used spin zero. The input SMILES and all coordinates are included. Related structures limit independence. These are torsion scans and may include strained conformations.
+
+\point{Geometry preparation.} Use RDKit 2025.09.3 ETKDGv3 [1] with a seed derived from the panel identifier. Relax with MMFF94s. On five copies set the torsion through the first four heavy atoms to $-155,-68,16,82,170$ degrees. Minimize each using the same force field with a restraint of half-width $0.1^\circ$ and force constant 10 in the RDKit interface. The largest observed deviation was $0.108^\circ$ or less. A hash fixes the local order of the five targets. The restraint contributes no energy to the subsequent predictor evaluations.
+
+\point{Prediction menu.} Compute gas-phase single points with GFN2-xTB and GFN1-xTB via \texttt{tblite} 0.8.0 [2], plus the unrestrained MMFF94s energy on the same coordinates. Convert hartree to kcal/mol with factor 627.5094740631. Subtract the median of each column. The two tight-binding predictors are related and geometry preparation itself uses the third method. This design cannot support a general ranking of electronic-structure approximations.
+
+\point{Reference service.} With PySCF 2.11.0 [3], solve closed-shell density-fitted restricted Hartree--Fock (DF-RHF), using cc-pVDZ and cc-pVDZ-JKFIT, tolerance $10^{-9}$ and at most 80 cycles. Compute canonical all-electron DF-MP2 with a separate cc-pVDZ-RI auxiliary basis. Require convergence, a positive occupied--virtual gap and finite results. The reference includes the HF energy. No geometry relaxation occurs during the query. The working order key is total energy in hartree multiplied by $10^7$ and rounded to nearest integer with ties to even, then local index. The minimum observed gap between two reference energies in one panel was $3.46\times10^{-5}$ hartree.
+
+\point{Timing design.} The primary protocol and code were committed locally as \texttt{9fc3fb1} before executing the panels. Each arm builds geometries and predictions anew, then plans, runs its own queries and verifies the decision. The process clock includes those steps and excludes imports, writing records and later audits. A randomized rotation places each arm in each position four times. Each panel runs sequentially within one of three workers on a shared Xeon Platinum 8573C machine. We requested one thread for OpenMP, OpenBLAS and MKL. A fourth worker ran a secondary experiment during part of the benchmark. Process CPU time includes any library threads. Contention, warm caches and scheduling can affect costs.
+
+\bb{No remote labels or stored reference energies enter the acquisition policy. The run is a locally recorded engineering experiment without independent blinding. The second timing pass, alternative cost accounting and sensitivity analyses were added after inspecting preliminary results.}
+
+\newpage
+\topic{02 \quad THEORY}{The price of proving a winner}
+Let $T$ be a total order on the five geometries and $a$ one of the three method rankings. Let $W(T)$ collect the methods minimizing the number of Kendall inversions with $T$. Given a purchased set $S$, observe only the induced order $T|_S$. The legal outputs are
+\[
+ A(S,T)=\bigcap_{Q:\ Q|_S=T|_S} W(Q).
+\]
+The verifier stops at the first nonempty intersection and returns its smallest method index. The exhaustive comparator pays for every item. One observed energy alone gives no ordering information. At full revelation the intersection is always nonempty under the fixed tie rule. This changes the terminal contract of the preceding interval study.
+
+\point{Proposition 1.} For a realized $T$, a subset $S$ certifies method $a$ exactly when for every permutation $Q$ with $a\notin W(Q)$ there exists a pair of items in $S$ that $T$ and $Q$ order differently.
+
+\textit{Proof.} If all purchased pairs agree with a defeating permutation, its restriction equals the observed order and $a$ is unsafe. Conversely, excluding every defeating permutation by at least one measured inversion leaves $a$ in the intersection. \hfill$\square$
+
+\point{Instance-specific lower bound.} For each $a\in W(T)$ and each defeating permutation, form the set of inverted pairs. Search subsets in increasing cardinality until one contains both endpoints of at least one pair in each such set for some $a$. Write the resulting minimum $m(T)$. Any valid policy must purchase at least $m(T)$ geometries on that order, even if the optimal subset depends on the hidden truth. Inversion witnesses and direct enumeration over all 32 subsets gave the same minima. The sum across panels was 39.
+
+\point{Can the minimum always be attained?} A search over histories determines whether one decision tree meets $m(T)$ for all 120 orders on a panel. At a valid stop require the number purchased to equal every compatible minimum. At an unresolved node fail if any compatible minimum has already been reached. Otherwise try each fresh geometry and require successful continuation for every possible insertion position. This recursion is exact by first-action decomposition. Such trees existed for 13 of the 20 prediction menus. Equality on the observed orders alone does not imply universal optimality.
+
+\point{An inexpensive control.} When every method agrees on an item pair, its loss contribution is common to all methods. Purchasing all endpoints of pairs with any dissent therefore suffices. This rule needs 50 references across these panels. Four panels have identical predicted orders and need no reference. Six others have a single contested pair. Those require exactly two purchases.
+
+\bb{Much of the reduction follows from agreement among the predictors and from the verifier. A planner that always purchases every geometry leaves this information unused.}
+
+\newpage
+\topic{03 \quad ACQUISITION}{Bayesian planning with exact rank feedback}
+Let $p$ be a positive mass function on the 120 orders. At history $h$, restrict $p$ to the compatible orders and renormalize. If a legal answer exists set $V_p(h)=0$. Otherwise
+\[
+ V_p(h)=1+\min_{i\notin h}\sum_k p(i\text{ enters at }k\mid h)\,
+                    V_p(\operatorname{insert}(h,i,k)).
+\]
+We solve this recursion exactly up to floating-point error over the 326 ordered subsets, using unnormalized probability mass internally. This is a finite Bayesian decision problem related to Bayesian algorithm execution and active testing [4,5]. The policy minimizes expected reference count as a surrogate for CPU time. No timing oracle is available at decision time.
+
+\point{Predictive laws.} For centered predictor matrix $X$, use the \href{https://github.com/untiojovial/AXISFORGE3D/blob/80013bcb260dbbb6e6b620f115a441e8cc020015/axisforge_bo/models.py}{AxisForgeBO} Matérn-$5/2$ kernel on $X/\sqrt 3$, amplitude 0.6, length 2, adding residual variance $0.15^2$. Generate 4,096 Gaussian contrast samples relative to index zero with the induced contrast covariance. The GP uses the median across methods as mean. A second law uses the GFN2-xTB column as mean with shared noise. Sort each sample, add half a count to every permutation and normalize. The third law is uniform. The contrast origin is algebraic and does not require buying an anchor. The certificate checks every compatible permutation regardless of assigned mass.
+
+\point{Minimax policy.} For law $j$ and policy $\pi$, let $C_j(\pi)$ be expected purchases on this panel and $v_j$ its minimum. Solve $\min_\pi\max_j[C_j(\pi)-v_j]$ over randomized policies. Begin with the three matched optimal policies. The restricted matrix game yields policy weights $x$ and adversarial law weights $q$. The following bounds give a stopping criterion.
+\[
+ V_{\sum_j q_jp_j}(\varnothing)-q^\top v
+ \le R^* \le \max_j\left[\sum_k x_k C_j(\pi_k)-v_j\right].
+\]
+The right side is feasible. The left side minimizes the $q$-weighted average regret, which cannot exceed the maximum. Add a Bellman response at the mixture prior until the gap is at most 0.001 purchases. Draw a policy once per panel using the fixed seed. This game is per molecule. Its objective differs from the earlier game with a single law shared across panels.
+
+\point{Comparators.} All adaptive policies use identical logical stopping. Degree selects the item with highest summed disagreement weight, where a pair with $r$ votes in one direction contributes $r(3-r)$. Uniform and GP use their own Bellman-optimal policies. Full processes all five geometries. Every arm pays for the common predictors, including full, since their rankings define the output being evaluated.
+
+\newpage
+\topic{04 \quad RESULTS}{Avoiding calculations saves time}
+\point{Primary contrast.} Let $t_{ia}$ be measured process time on molecule $i$ under arm $a$. The first-pass estimand was $1-\sum_i t_{i,\mathrm{minimax}}/\sum_i t_{i,\mathrm{full}}$. We drew 10,000 paired bootstrap samples of 20 molecule indices with replacement, using NumPy seed 43218. The 2.5th and 97.5th percentiles summarize sampling variability conditional on the measured runs. The intervals do not account for all scheduling noise, scaffold correlations, policy randomization or multiplicity.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Arm & Calls & CPU 1 & Wall 1 & CPU 2 & Mean CPU & Shared\\
+\midrule
+\readrows{timings.tex}
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textbf{Table 1.} Sum of per-panel seconds. Calls are per pass. Wall 1 sums elapsed intervals over panels, some executed in parallel. CPU 2 is an exploratory reverse-order repeat. Shared replaces the reference portion with a common median time per geometry.}
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Arm & Geometry & Predictors & Planning & DF-RHF & DF-MP2\\
+\midrule
+\readrows{breakdown.tex}
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textbf{Table 2.} First-pass process seconds. DF-RHF includes molecular setup and MP2 object construction. DF-MP2 includes transformation. Selection, logging preparation and minor bookkeeping account for residuals relative to Table 1.}
+
+\point{Primary finding.} Minimax used less CPU time than full on 19 of 20 panels, saving 63.60\% overall [50.52, 74.71]. Restricting retrospectively to the 16 panels with discordant predictions still gave 57.24\% [41.87, 67.98]. The GP and minimax policies used the same number of references on every panel. The uniform policy used two more on propan-1-amine alone. The degree rule needed five more in aggregate.
+
+\point{Active controls.} The first-pass minimax saving against uniform was 13.21\% [$-10.13$, 30.81]. Against GP it was $-3.45$\% [$-25.89$, 13.10]. The uniform comparison changed sign in the second pass. The data do not establish an incremental CPU benefit of minimax over either active control.
+
+\bb{\point{Repeatability.} Reversing the panel and arm order reproduced all purchase trajectories and rounded energies. Savings against full were 54.20\% on repetition and 59.17\% [46.57, 70.68] on paired means. With a shared median reference price, minimax cost 0.95\% more than GP. These are secondary diagnostics.}
+
+\newpage
+\topic{05 \quad SECONDARY SERVICE}{Can partial MP2 calculations certify an order?}
+The main service returns a final energy only. We also implemented a genuine staged calculation on the same geometries. The following inequalities concern a fixed set of orbital energies and real density-fitting factors. Approximation errors in geometry, the basis, density fitting and the electronic-structure model are outside their scope.
+
+\point{Proposition 2.} Write $B_{ia}$ for the auxiliary vector of occupied--virtual pair $ia$, $J^{ij}_{ab}=\langle B_{ia}, B_{jb}\rangle$ and $D^{ij}_{ab}=\epsilon_a+\epsilon_b-\epsilon_i-\epsilon_j>0$. For the closed-shell correlation magnitude
+\[
+ -E_{\rm corr}=\sum_{ijab}
+ \frac{J^{ij}_{ab}(2J^{ij}_{ab}-J^{ij}_{ba})}{D^{ij}_{ab}},
+\]
+a deferred diagonal occupied pair $i=j$ contributes $C_i$ bounded by
+\[
+ \ell_i=\sum_a\frac{\|B_{ia}\|^4}{D^{ii}_{aa}}
+ \ \le\ C_i=\sum_{ab}\frac{\langle B_{ia},B_{ib}\rangle^2}{D^{ii}_{ab}}
+ \ \le\ u_i=\sum_{ab}\frac{\|B_{ia}\|^2\|B_{ib}\|^2}{D^{ii}_{ab}} .
+\]
+\textit{Proof.} For $i=j$ the matrix $J^{ii}$ is symmetric, reducing the numerator to a square. Retaining its diagonal gives the lower bound. Apply Cauchy--Schwarz term by term for the upper bound. Thus for partial total $E_0$ and pending terms $P$ the full energy lies in $[E_0-\sum_P u_i,E_0-\sum_P\ell_i]$. Replacing a bound with its term gives nested intervals in exact arithmetic. \hfill$\square$
+
+\point{Implementation.} Defer $(0,0)$ and $(1,1)$ in the occupied ordering. After DF-RHF and integral transformation compute all other pairs. Add a numerical guard of $10^{-8}$ hartree before completion and intersect successive intervals. Try the largest remaining uncertainty first. Across compatible rounded orders, stop on a shared winner or buy the next item when the rank policy agrees on it. Otherwise refine the widest unfinished box. A final index tie is resolved as in the primary protocol. After stopping, complete outstanding terms outside the timer for auditing.
+
+\point{Outcome.} All 39 purchased geometries contained the standard DF-MP2 value at both intermediate levels. Completed totals differed by at most $5.69\times10^{-14}$ hartree. This is empirical agreement in floating point. The guard has no formal rounding-error guarantee. Initial width averaged 2.66 kcal/mol. The service skipped 16 of 78 final pair terms. Completing them later took just 0.0127 CPU seconds in aggregate.
+
+\bb{The staged run took 137.95 CPU seconds, including 107.30 in DF-RHF and 20.39 in the transformation. Deferring the last terms left almost all expensive work in place. Different contraction kernels and timing order prevent a causal speed comparison. There is little reason here to deploy this particular split.}
+
+\newpage
+\topic{06 \quad DIAGNOSTICS}{When does minimax planning matter?}
+\point{Randomization.} The minimax game had a numerical value below $10^{-8}$ queries on 16 panels. The observed GP and minimax sequences were identical on 18. Replaying each supported policy on the measured reference order and integrating the policy weights gives 39.474 expected calls. With independent draws across panels the count is 39 with probability 0.763 and 41 otherwise, conditional on the fitted laws. The observed result attained the lower bound, but other policy draws need not do so. The timing repeat intentionally used the same draws.
+
+\point{Reference sensitivity.} A posteriori we asked whether the selected method remained optimal (i) replacing DF-MP2 with the DF-RHF energies already computed and (ii) considering all orders induced by independent intervals of radius 0.05 kcal/mol around every full DF-MP2 value. The original choice survived in 17 of 20 panels for each analysis. The affected panels differ. With intervals, three panels lacked any common winner. These perturbations measure decision sensitivity and have no calibrated coverage interpretation.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.01}
+\begin{tabular}{@{}rlrrrrrrc@{}}
+\toprule
+ID & SMILES & Pairs & Min. & Deg. & Unif. & GP & Mix & Stable\\
+\midrule
+\readrows{systems.tex}
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textbf{Table 3.} Pairs counts contested comparisons out of ten. Min. is the retrospective certificate size. Deg., Unif., GP and Mix are executed query counts. Stable indicates that the chosen minimax method survives every order compatible with the perturbed DF-MP2 energies. All five reference geometries were computed separately in the exhaustive arm.}
+
+\newpage
+\topic{07 \quad DISCUSSION}{What this experiment establishes}
+\point{Main evidence.} On these small panels, refusing to pay for an energy that cannot change the decision is useful. Counting all acquisition overhead preserves substantial savings relative to exhaustive evaluation. Disagreement patterns explain why a more elaborate planner can have little additional value. Even the uniform controller is just two calls above the realized certificate floor over 20 molecules. The GP controller is a reasonable default for further testing here. A robust alternative should justify its planning overhead on genuinely uncertain menus.
+
+\point{Interpretation.} The result estimates work in a specific service where ranking comparisons are required, a single common minimizer suffices and unobserved scores are unrestricted. It does not answer how to locate a global conformational minimum, assign a Boltzmann population or identify the most accurate force field in general. Allowing ties by a thermochemical uncertainty band changes the decision. Simply replacing expensive references by a low-cost approximation does not provide guaranteed bounds.
+
+\point{Limitations.} A small hand-selected set of related gas-phase molecules, a shared preparation method, five torsion targets and two related xTB predictors limit external validity. The dense decision tree enumerates factorially many orders. A new test should include independent scaffolds and more diverse methods. Nonconvergence, open shells, stereochemical ambiguity and size-dependent query costs need predefined handling. The two timing passes used the same hardware and are dependent. The common-price analysis borrows observed times retrospectively. The mechanism behind run-to-run variability was not isolated.
+
+\point{Verification and materials.} Across both timing passes and the staged study, an independent permutation audit checked 220 panel decisions. Each direct purchase was compared with a full calculation. The staged verifier checked interval nesting, coverage and all orders still feasible at the stop. Raw records include 526 standard reference calls, separate staged trajectories with 39 geometries, coordinates, features, energies, timing components, seeds derived from identifiers and minimax weights. The verification and uncertainty analyses are reproducible from stored records. Replicating timings requires rerunning the chemical workloads.
+
+\point{Next validation.} Prospectively register a disjoint cohort held by a third party. Define the physical target and precision, eligibility and price model before opening labels. Compare uniform, degree, GP and minimax against each other and against exhaustive evaluation. Include severe discrepancies and failures. Use a prespecified family-level sampling analysis. The present panels are now development evidence.
+
+{\large\sffamily\bfseries\color{ink}Selected references and software}\par
+\begingroup\small\setlength{\parskip}{3pt}
+[1] \href{https://www.rdkit.org/}{RDKit}. ETKDGv3 and MMFF94s interfaces, 2025.09.3. See also Riniker \& Landrum, \href{https://doi.org/10.1021/acs.jcim.5b00654}{Better Informed Distance Geometry}, 2015.\par
+[2] \href{https://github.com/tblite/tblite}{tblite} 0.8.0. GFN1-xTB and GFN2-xTB single-point calculators.\par
+[3] Sun et al. \href{https://doi.org/10.1063/5.0006074}{Recent developments in the PySCF program package}, 2020. \href{https://github.com/pyscf/pyscf/blob/v2.11.0/pyscf/mp/dfmp2.py}{DF-MP2 implementation}, 2.11.0.\par
+[4] Neiswanger, Wang \& Ermon. \href{https://proceedings.mlr.press/v139/neiswanger21a.html}{Bayesian Algorithm Execution}. ICML, 2021.\par
+[5] Kossen et al. \href{https://proceedings.mlr.press/v139/kossen21a.html}{Active Testing}. ICML, 2021.\par
+\endgroup
+\end{document}

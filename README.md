@@ -1,10 +1,16 @@
 # BO_BIO · Selección certificada de rankings
 
+## Fase 4 · Tiempos de química cuántica
+
+[Resumen en español](phase4/paper/resumen.pdf) · [Manuscrito](phase4/paper/main.pdf) · [Reproducción y límites](phase4/README.md) · [Energías](phase4/results/energies.csv)
+
+En 20 moléculas pequeñas, GP y minimax requirieron 39 de 100 referencias DF-MP2. El ensayo de CPU comparó cinco estrategias y se repitió en orden inverso. Para ejecutar todas las fases instalar con `python -m pip install -r phase4/requirements.txt` y seguir las instrucciones de fase 4.
+
 ## Fase 3 · Métodos y sensibilidad al modelo
 
 [Informe y reproducción](phase3/README.md) · [Resumen en español](phase3/paper/resumen.pdf) · [Suplemento científico](phase3/paper/main.pdf) · [Antecedentes](phase3/prior_art.csv)
 
-Esta fase añade un buscador por caminos, un verificador SMT y un estudio sintético de adquisición bayesiana. Para ejecutar las dos fases instala las dependencias con `python -m pip install -r phase3/requirements.txt`.
+Esta fase añade un buscador por caminos, un verificador SMT y un estudio sintético de adquisición bayesiana. Para ejecutar solo las fases 2 y 3 instala las dependencias con `python -m pip install -r phase3/requirements.txt`.
 
 ## Fase 2 · Experimento molecular
 

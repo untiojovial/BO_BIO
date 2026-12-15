@@ -111,10 +111,10 @@ def secondary(row,table,y):
     return max(errors+[0.])
 
 
-def load(root=ROOT,with_staged=True):
+def load(root=ROOT,with_staged=True,folder='live'):
     records = {}
     for j in range(20):
-        block = read(root/'live'/f'panel_{j:02}.jsonl')
+        block = read(root/folder/f'panel_{j:02}.jsonl')
         require(sorted(r['arm'] for r in block)==sorted(ARMS),'arm completeness')
         require(all(r['panel']==j and 'error' not in r for r in block),'panel mismatch')
         records[j] = {r['arm']:r for r in block}
@@ -156,5 +156,4 @@ def audit(records):
 if __name__=='__main__':
     minima,report = audit(load())
     print(report)
-    write(ROOT/'minima.csv',minima)
     (ROOT/'audit.json').write_text(json.dumps(report,indent=2)+'\n')
